@@ -1,0 +1,168 @@
+---
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/500.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "@fontsource/be-vietnam-pro/800.css";
+import "../styles/site.css";
+import Icon from "../components/Icon.astro";
+import { serviceLinks } from "../lib/entries";
+import { getSettings } from "../lib/settings";
+import { safeUrl, scriptJson, telUrl } from "../lib/text";
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  /** Structured data for Google, one object per item. */
+  schema?: object;
+  noindex?: boolean;
+}
+const { title, description, image, schema, noindex = false } = Astro.props;
+const [{ company }, services] = await Promise.all([getSettings(), serviceLinks()]);
+
+const origin = process.env.URL ?? Astro.url.origin;
+const path = Astro.url.pathname.replace(/(.)\/+$/, "$1");
+const page = Astro.url.searchParams.get("trang");
+const canonical = origin + path + (page && Number(page) > 1 ? `?trang=${Number(page)}` : "");
+const homeTitle = company.seo_title || company.name;
+const fullTitle = title ? `${title} | ${company.name}` : homeTitle;
+const summary = (description || company.seo_description).slice(0, 300);
+const logo = safeUrl(company.logo) || "/logo.svg";
+const shareImage = new URL(safeUrl(image) || logo, origin).href;
+const zalo = company.zalo && (safeUrl(company.zalo) || `https://zalo.me/${company.zalo.replace(/\D/g, "")}`);
+
+const menu = [
+  { label: "Trang chủ", href: "/" },
+  { label: "Dịch vụ", href: "/dich-vu", children: services },
+  { label: "Sản phẩm", href: "/san-pham" },
+  { label: "Công trình", href: "/cong-trinh" },
+  { label: "Tuyển dụng", href: "/tuyen-dung" },
+  { label: "Tin tức", href: "/tin-tuc" },
+  { label: "Giới thiệu", href: "/gioi-thieu" },
+  { label: "Liên hệ", href: "/lien-he" },
+];
+const isCurrent = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+
+const business = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": `${origin}/#business`,
+  name: company.name,
+  legalName: company.legal_name || undefined,
+  url: origin,
+  logo: new URL(logo, origin).href,
+  image: new URL(logo, origin).href,
+  telephone: company.phone || undefined,
+  email: company.email || undefined,
+  address: company.address ? { "@type": "PostalAddress", streetAddress: company.address, addressCountry: "VN" } : undefined,
+  sameAs: [company.facebook, company.youtube].map(safeUrl).filter(Boolean),
+};
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    {summary && <meta name="description" content={summary} />}
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#105B95" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta property="og:site_name" content={company.name} />
+    <meta property="og:title" content={title || homeTitle} />
+    {summary && <meta property="og:description" content={summary} />}
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {company.google_verification && <meta name="google-site-verification" content={company.google_verification} />}
+    <script type="application/ld+json" is:inline set:html={scriptJson(business)} />
+    {schema && <script type="application/ld+json" is:inline set:html={scriptJson(schema)} />}
+  </head>
+  <body>
+    <a class="skip" href="#noi-dung">Đến nội dung chính</a>
+    <header class="site-header">
+      <div class="wrap header-row">
+        <a class="logo" href="/"><img src={logo} alt={company.name} width="78" height="56" /></a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Mở menu"><Icon name="menu" size={26} /></button>
+        <nav id="menu" class="menu" aria-label="Menu chính">
+          <ul>
+            {menu.map(({ label, href, children }) => (
+              <li class:list={{ "has-children": children?.length }}>
+                <a href={href} aria-current={isCurrent(href) ? "page" : undefined}>{label}</a>
+                {children && children.length > 0 && (
+                  <>
+                    <button class="submenu-toggle" type="button" aria-expanded="false" aria-label={`Mở danh sách ${label.toLowerCase()}`}><Icon name="chevron-down" size={16} /></button>
+                    <ul class="submenu">
+                      {children.map((child) => <li><a href={`/dich-vu/${child.slug}`}>{child.title}</a></li>)}
+                    </ul>
+                  </>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+        {company.phone
+          ? <a class="button header-call" href={telUrl(company.phone)}><Icon name="phone" size={18} />{company.phone}</a>
+          : <a class="button header-call" href="/lien-he">Nhận báo giá</a>}
+      </div>
+    </header>
+
+    <main id="noi-dung"><slot /></main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div>
+          <a class="footer-logo" href="/"><img src={logo} alt={company.name} width="92" height="66" loading="lazy" /></a>
+          {company.slogan && <p>{company.slogan}</p>}
+          <form class="subscribe" action="/api/nhan-tin" method="post" data-async-form>
+            <label for="subscribe-email">Đăng ký nhận tin</label>
+            <div>
+              <input id="subscribe-email" name="email" type="email" required maxlength="150" placeholder="Email của bạn" autocomplete="email" />
+              <button type="submit">Đăng ký</button>
+            </div>
+            <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+            <p class="form-status" role="status"></p>
+          </form>
+        </div>
+        <nav aria-label="Liên kết">
+          <h2>Liên kết</h2>
+          <ul>{menu.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
+        </nav>
+        {services.length > 0 && (
+          <nav aria-label="Dịch vụ">
+            <h2>Dịch vụ</h2>
+            <ul>{services.slice(0, 8).map((service) => <li><a href={`/dich-vu/${service.slug}`}>{service.title}</a></li>)}</ul>
+          </nav>
+        )}
+        <div>
+          <h2>Liên hệ</h2>
+          <ul class="contact-list">
+            {company.address && <li><Icon name="map-pin" size={18} />{company.address}</li>}
+            {[company.phone, company.phone2].filter(Boolean).map((phone) => <li><Icon name="phone" size={18} /><a href={telUrl(phone)}>{phone}</a></li>)}
+            {company.email && <li><Icon name="mail" size={18} /><a href={`mailto:${company.email}`}>{company.email}</a></li>}
+            {company.hours && <li><Icon name="clock" size={18} />{company.hours}</li>}
+            {safeUrl(company.facebook) && <li><Icon name="external-link" size={18} /><a href={safeUrl(company.facebook)} rel="noopener">Facebook</a></li>}
+            {safeUrl(company.youtube) && <li><Icon name="video" size={18} /><a href={safeUrl(company.youtube)} rel="noopener">YouTube</a></li>}
+          </ul>
+        </div>
+      </div>
+      <div class="wrap footer-end">
+        <span>© {new Date().getFullYear()} {company.legal_name || company.name}</span>
+        {company.tax_code && <span>MST: {company.tax_code}</span>}
+      </div>
+    </footer>
+
+    <div class="quick-contact">
+      {zalo && <a href={zalo} rel="noopener" aria-label="Nhắn Zalo"><strong>Zalo</strong></a>}
+      {company.phone && <a class="call" href={telUrl(company.phone)} aria-label={`Gọi ${company.phone}`}><Icon name="phone" size={24} /></a>}
+    </div>
+    <script>
+      import "../scripts/site";
+    </script>
+  </body>
+</html>

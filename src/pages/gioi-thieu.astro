@@ -1,0 +1,20 @@
+---
+import CallToAction from "../components/CallToAction.astro";
+import PageHead from "../components/PageHead.astro";
+import Picture from "../components/Picture.astro";
+import Site from "../layouts/Site.astro";
+import { getSettings } from "../lib/settings";
+import { safeUrl } from "../lib/text";
+const { about } = await getSettings();
+---
+
+<Site title={about.meta_title || about.title} description={about.meta_description || about.excerpt} image={about.cover}>
+  <PageHead title={about.title} text={about.excerpt} />
+  <section class="section">
+    <div class="wrap narrow">
+      {safeUrl(about.cover) && <div class="article-cover"><Picture src={about.cover} alt={about.title} sizes="(max-width: 900px) 100vw, 800px" eager /></div>}
+      <div class="rich" set:html={about.body} />
+    </div>
+  </section>
+  <CallToAction />
+</Site>

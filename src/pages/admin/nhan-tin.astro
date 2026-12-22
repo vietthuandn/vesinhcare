@@ -1,0 +1,25 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { query } from "../../lib/db";
+import { formatDateTime } from "../../lib/text";
+
+if (Astro.request.method === "POST") {
+  const id = Number((await Astro.request.formData()).get("id"));
+  if (Number.isSafeInteger(id)) await query("DELETE FROM subscribers WHERE id = $1", [id]);
+  return Astro.redirect("/admin/nhan-tin?da-luu");
+}
+const subscribers = await query<{ id: number; email: string; created_at: Date }>("SELECT * FROM subscribers ORDER BY created_at DESC LIMIT 1000");
+const csv = `data:text/csv;charset=utf-8,${encodeURIComponent(["Email,Ngày đăng ký", ...subscribers.map((item) => `${item.email.replace(/^[=+@-]/, "'$&").replace(/,/g, "")},${item.created_at.toISOString()}`)].join("\n"))}`;
+---
+
+<Admin title="Nhận tin">
+  {subscribers.length > 0 && <a slot="actions" class="button outline" href={csv} download="dang-ky-nhan-tin.csv">Tải danh sách</a>}
+  <div class="box">
+    {subscribers.map((item) => (
+      <div class="row"><span>{item.email}</span><time>{formatDateTime(item.created_at)}</time>
+        <form method="post" data-confirm={`Xóa ${item.email}?`}><input type="hidden" name="id" value={item.id} /><button class="button small plain" disabled>Xóa</button></form>
+      </div>
+    ))}
+    {subscribers.length === 0 && <p class="muted">Chưa có ai đăng ký.</p>}
+  </div>
+</Admin>

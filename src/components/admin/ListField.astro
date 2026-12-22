@@ -1,0 +1,20 @@
+---
+/** Edits a list of records. The rows are built in src/scripts/admin.ts and saved as JSON in the hidden input. */
+interface Props {
+  name: string;
+  label: string;
+  hint?: string;
+  value: object[];
+  columns: { name: string; label: string; kind?: "text" | "long" | "image" | "icon" }[];
+  addLabel?: string;
+}
+const { name, label, hint, value, columns, addLabel = "Thêm" } = Astro.props;
+---
+
+<div class="field list-field" data-list-field data-columns={JSON.stringify(columns)}>
+  <span class="label">{label}</span>
+  {hint && <small>{hint}</small>}
+  <input type="hidden" name={name} value={JSON.stringify(value)} />
+  <div class="rows"></div>
+  <button type="button" class="button small outline" data-add>+ {addLabel}</button>
+</div>

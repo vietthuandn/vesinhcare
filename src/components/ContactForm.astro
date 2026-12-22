@@ -1,0 +1,22 @@
+---
+import Icon from "./Icon.astro";
+const { services, selected = "" } = Astro.props as { services: { title: string }[]; selected?: string };
+---
+
+<form class="contact-form" action="/api/lien-he" method="post" data-async-form>
+  <div class="fields">
+    <label>Họ và tên *<input name="name" required maxlength="100" autocomplete="name" /></label>
+    <label>Số điện thoại *<input name="phone" type="tel" required maxlength="20" pattern="[0-9 +().\-]{8,20}" title="Số điện thoại gồm 8 đến 20 chữ số" autocomplete="tel" /></label>
+    <label>Email<input name="email" type="email" maxlength="150" autocomplete="email" /></label>
+    <label>Dịch vụ quan tâm
+      <select name="service">
+        <option value="">Chọn dịch vụ</option>
+        {services.map((service) => <option selected={service.title === selected}>{service.title}</option>)}
+      </select>
+    </label>
+    <label class="wide">Nội dung<textarea name="message" rows="4" maxlength="3000" placeholder="Địa điểm, diện tích, thời gian mong muốn"></textarea></label>
+    <label class="trap" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <button class="button" type="submit">Gửi yêu cầu <Icon name="arrow-right" size={18} /></button>
+  <p class="form-status" role="status"></p>
+</form>

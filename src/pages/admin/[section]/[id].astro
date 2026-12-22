@@ -1,0 +1,124 @@
+---
+import Editor from "../../../components/admin/Editor.astro";
+import ImageField from "../../../components/admin/ImageField.astro";
+import ListField from "../../../components/admin/ListField.astro";
+import Icon from "../../../components/Icon.astro";
+import Admin from "../../../layouts/Admin.astro";
+import { refreshPublicPages } from "../../../lib/cache";
+import { deleteEntry, entryById, entryUrl, saveEntry, SERVICE_ICONS, TYPES, typeFromAdminPath, type EntryInput } from "../../../lib/entries";
+import { iconSvg } from "../../../lib/icons";
+import { parseList } from "../../../lib/settings";
+import { cleanHtml, safeUrl, slugify } from "../../../lib/text";
+
+const type = typeFromAdminPath(Astro.params.section);
+if (!type) return Astro.redirect("/admin");
+const info = TYPES[type];
+const base = `/admin/${info.admin}`;
+const isNew = Astro.params.id === "moi";
+const id = isNew ? null : Number(Astro.params.id);
+const existing = id && Number.isSafeInteger(id) ? await entryById(id) : undefined;
+if (!isNew && existing?.type !== type) return Astro.redirect(base);
+
+let entry: EntryInput = existing ?? {
+  type, slug: "", title: "", excerpt: "", body: "", cover: "", gallery: [], status: "published", featured: false, sort: 100,
+  meta_title: "", meta_description: "", extra: {}, expires_on: null, published_at: new Date(),
+};
+/** Date in the form a datetime-local input uses, in Vietnam time (UTC+7, no daylight saving). */
+const toLocalInput = (date: Date) => new Date(date.getTime() + 7 * 3600_000).toISOString().slice(0, 16);
+
+let error = "";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const text = (name: string, max: number) => String(form.get(name) ?? "").trim().slice(0, max);
+  const context = Astro.locals.netlify?.context.deploy?.context;
+
+  if (form.get("action") === "delete" && existing) {
+    await deleteEntry(type, existing.id);
+    await refreshPublicPages(context);
+    return Astro.redirect(`${base}?da-luu`);
+  }
+
+  const publishedAt = new Date(`${text("published_at", 16)}:00+07:00`);
+  const keepTime = Number.isNaN(publishedAt.getTime()) || text("published_at", 16) === toLocalInput(entry.published_at);
+  const expiresOn = text("expires_on", 10);
+  entry = {
+    type,
+    title: text("title", 250),
+    slug: slugify(text("slug", 200) || text("title", 250)),
+    excerpt: text("excerpt", 600),
+    body: cleanHtml(String(form.get("body") ?? "")),
+    cover: safeUrl(text("cover", 500)),
+    gallery: parseList(text("gallery", 50_000)).map((row) => ({ image: safeUrl(row.image) })).filter((row) => row.image),
+    status: form.get("status") === "draft" ? "draft" : "published",
+    featured: form.has("featured"),
+    sort: Math.trunc(Number(text("sort", 6))) || 0,
+    meta_title: text("meta_title", 200),
+    meta_description: text("meta_description", 400),
+    extra: Object.fromEntries(info.extraFields.map((field) => [field.name, text(`extra_${field.name}`, 200)])),
+    expires_on: /^\d{4}-\d{2}-\d{2}$/.test(expiresOn) ? expiresOn : null,
+    published_at: keepTime ? entry.published_at : publishedAt,
+  };
+  if (!entry.title) error = "Vui lòng nhập tiêu đề.";
+  else if (!entry.slug) error = "Đường dẫn cần có chữ hoặc số.";
+  else {
+    const savedId = await saveEntry(existing?.id ?? null, entry);
+    if (savedId) {
+      await refreshPublicPages(context);
+      return Astro.redirect(`${base}/${savedId}?da-luu`);
+    }
+    error = `Đường dẫn “${entry.slug}” đã được dùng. Vui lòng đổi đường dẫn khác.`;
+  }
+}
+---
+
+<Admin title={isNew ? `Thêm ${info.singular}` : `Sửa ${info.singular}`}>
+  {existing && <a slot="actions" class="button outline" href={`${entryUrl(existing)}?xem-truoc`} target="_blank"><Icon name="eye" size={18} />Xem trang</a>}
+  {error && <p class="notice error" role="alert">{error}</p>}
+  <form method="post" class="entry-form" data-guard>
+    <div class="box">
+      <label class="field">Tiêu đề<input name="title" value={entry.title} required maxlength="250" /></label>
+      <label class="field">Mô tả ngắn<textarea name="excerpt" rows="3" maxlength="600">{entry.excerpt}</textarea></label>
+      <Editor name="body" value={entry.body} label="Nội dung chi tiết" />
+      {info.hasGallery && <ListField name="gallery" label="Thư viện ảnh" value={entry.gallery} columns={[{ name: "image", label: "Ảnh", kind: "image" }]} addLabel="Thêm ảnh" />}
+      <details class="seo" open={Boolean(entry.meta_title || entry.meta_description)}>
+        <summary>Tối ưu Google (SEO)</summary>
+        <label class="field">Tiêu đề trên Google<input name="meta_title" value={entry.meta_title} maxlength="200" data-count="60" /><small>Để trống sẽ dùng tiêu đề bài.</small></label>
+        <label class="field">Mô tả trên Google<textarea name="meta_description" rows="2" maxlength="400" data-count="155">{entry.meta_description}</textarea><small>Để trống sẽ dùng mô tả ngắn.</small></label>
+      </details>
+    </div>
+    <div>
+      <div class="box">
+        <label class="field">Trạng thái
+          <select name="status"><option value="published" selected={entry.status === "published"}>Hiện trên web</option><option value="draft" selected={entry.status === "draft"}>Bản nháp</option></select>
+        </label>
+        <label class="check"><input type="checkbox" name="featured" checked={entry.featured} />Ưu tiên ở trang chủ</label>
+        {info.manualOrder
+          ? <label class="field">Thứ tự<input name="sort" type="number" value={entry.sort} /><small>Số nhỏ hiện trước.</small></label>
+          : <label class="field">Ngày đăng<input name="published_at" type="datetime-local" value={toLocalInput(entry.published_at)} /></label>}
+        {type === "job" && <label class="field">Hạn nộp hồ sơ<input name="expires_on" type="date" value={entry.expires_on ?? ""} /><small>Qua ngày này tin tự ẩn. Để trống nếu không có hạn.</small></label>}
+        <button class="button full" name="action" value="save">Lưu</button>
+      </div>
+      <div class="box">
+        <ImageField name="cover" value={entry.cover} label="Ảnh đại diện" />
+        {info.extraFields.map((field) => field.name === "icon" ? (
+          <fieldset class="field icons"><legend class="label">{field.label}</legend>
+            {SERVICE_ICONS.map((icon) => <label><input type="radio" name="extra_icon" value={icon} checked={(entry.extra.icon || "sparkles") === icon} aria-label={icon} /><span class="icon" set:html={iconSvg(icon)} /></label>)}
+          </fieldset>
+        ) : (
+          <label class="field">{field.label}
+            {field.options
+              ? <select name={`extra_${field.name}`}>{field.options.map((option) => <option selected={entry.extra[field.name] === option}>{option}</option>)}</select>
+              : <input name={`extra_${field.name}`} value={entry.extra[field.name] ?? ""} maxlength="200" />}
+            {field.hint && <small>{field.hint}</small>}
+          </label>
+        ))}
+        <label class="field">Đường dẫn<input name="slug" value={entry.slug} maxlength="200" /><small>/{info.path}/… Để trống sẽ tự tạo từ tiêu đề. Khi đổi, địa chỉ cũ tự chuyển sang địa chỉ mới.</small></label>
+      </div>
+    </div>
+  </form>
+  {existing && (
+    <form method="post" class="delete" data-confirm={`Xóa “${existing.title}”? Không thể khôi phục.`}>
+      <button class="button small danger" disabled name="action" value="delete"><Icon name="trash-2" size={16} />Xóa {info.singular}</button>
+    </form>
+  )}
+</Admin>

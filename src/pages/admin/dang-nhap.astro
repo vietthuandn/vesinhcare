@@ -1,0 +1,47 @@
+---
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "../../styles/admin.css";
+import { checkLogin, startSession } from "../../lib/auth";
+import { allowRequest, field } from "../../lib/request";
+
+if (Astro.locals.user) return Astro.redirect("/admin");
+let error = "";
+let username = "";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  username = field(form, "username", 60);
+  if (!(await allowRequest(Astro, "login", 10, 900))) {
+    error = "Thử sai quá nhiều lần. Vui lòng đợi 15 phút.";
+  } else {
+    const userId = await checkLogin(username, String(form.get("password") ?? "").slice(0, 200));
+    if (userId) {
+      await startSession(userId, Astro.cookies, Astro.url.protocol === "https:");
+      return Astro.redirect("/admin");
+    }
+    error = "Tên đăng nhập hoặc mật khẩu chưa đúng.";
+  }
+}
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Đăng nhập | Quản trị</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="login">
+    <form method="post" class="box">
+      <img src="/logo.svg" alt="Care VN" width="110" height="80" />
+      <h1>Đăng nhập quản trị</h1>
+      {error && <p class="notice error" role="alert">{error}</p>}
+      <label>Tên đăng nhập<input name="username" value={username} required autocomplete="username" /></label>
+      <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" /></label>
+      <button class="button">Đăng nhập</button>
+    </form>
+  </body>
+</html>

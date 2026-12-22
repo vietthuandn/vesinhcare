@@ -1,0 +1,39 @@
+---
+import Site from "../layouts/Site.astro";
+import CallToAction from "./CallToAction.astro";
+import EntryCard from "./EntryCard.astro";
+import PageHead from "./PageHead.astro";
+import { countVisible, visibleEntries, type EntryType } from "../lib/entries";
+
+/** The list page shared by products, projects and news. */
+interface Props {
+  type: EntryType;
+  title: string;
+  text: string;
+  empty: string;
+  perPage?: number;
+}
+const { type, title, text, empty, perPage = 12 } = Astro.props;
+const total = await countVisible(type);
+const pages = Math.max(1, Math.ceil(total / perPage));
+const page = Math.min(pages, Math.max(1, Math.trunc(Number(Astro.url.searchParams.get("trang"))) || 1));
+const entries = await visibleEntries(type, perPage, (page - 1) * perPage);
+const pageLink = (number: number) => (number === 1 ? Astro.url.pathname : `?trang=${number}`);
+---
+
+<Site title={page > 1 ? `${title}, trang ${page}` : title} description={text}>
+  <PageHead title={title} text={text} />
+  <section class="section">
+    <div class="wrap">
+      {entries.length > 0 ? <div class:list={["grid", { four: type === "product" }]}>{entries.map((entry) => <EntryCard entry={entry} heading="h2" />)}</div> : <p class="empty">{empty}</p>}
+      {pages > 1 && (
+        <nav class="pager" aria-label="Phân trang">
+          {Array.from({ length: pages }, (_, i) => i + 1)
+            .filter((number) => number === 1 || number === pages || Math.abs(number - page) <= 2)
+            .map((number) => <a href={pageLink(number)} aria-current={number === page ? "page" : undefined}>{number}</a>)}
+        </nav>
+      )}
+    </div>
+  </section>
+  <CallToAction />
+</Site>

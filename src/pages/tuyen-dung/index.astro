@@ -1,0 +1,33 @@
+---
+import CallToAction from "../../components/CallToAction.astro";
+import Icon from "../../components/Icon.astro";
+import PageHead from "../../components/PageHead.astro";
+import Site from "../../layouts/Site.astro";
+import { entryUrl, visibleEntries } from "../../lib/entries";
+const jobs = await visibleEntries("job");
+const text = "Các vị trí đang tuyển và còn hạn nộp hồ sơ.";
+---
+
+<Site title="Tuyển dụng" description={text}>
+  <PageHead title="Tuyển dụng" text={text} />
+  <section class="section">
+    <div class="wrap narrow">
+      {jobs.map((job) => (
+        <article class="job">
+          <div>
+            <h2><a href={entryUrl(job)}>{job.title}</a></h2>
+            {job.excerpt && <p>{job.excerpt}</p>}
+            <ul>
+              {job.extra.location && <li><Icon name="map-pin" size={16} />{job.extra.location}</li>}
+              <li><Icon name="wallet" size={16} />{job.extra.salary || "Thỏa thuận"}</li>
+              {job.expires_on && <li><Icon name="calendar" size={16} />Hạn nộp {job.expires_on.split("-").reverse().join("/")}</li>}
+            </ul>
+          </div>
+          <span class="more">Xem chi tiết <Icon name="arrow-right" size={16} /></span>
+        </article>
+      ))}
+      {jobs.length === 0 && <p class="empty">Hiện chưa có vị trí đang tuyển. Bạn có thể để lại thông tin ở trang <a href="/lien-he">Liên hệ</a>.</p>}
+    </div>
+  </section>
+  <CallToAction />
+</Site>

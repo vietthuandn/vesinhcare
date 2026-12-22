@@ -1,0 +1,31 @@
+---
+import Icon from "../Icon.astro";
+const { name, value, label } = Astro.props as { name: string; value: string; label: string };
+const groups = [
+  [["undo", "undo-2", "Hoàn tác"], ["redo", "redo-2", "Làm lại"]],
+  [["bold", "bold", "Đậm"], ["italic", "italic", "Nghiêng"], ["underline", "underline", "Gạch chân"], ["strike", "strikethrough", "Gạch ngang"], ["clear", "remove-formatting", "Xóa định dạng"]],
+  [["left", "align-left", "Căn trái"], ["center", "align-center", "Căn giữa"], ["right", "align-right", "Căn phải"], ["justify", "align-justify", "Căn đều"]],
+  [["bullets", "list", "Danh sách"], ["numbers", "list-ordered", "Danh sách số"], ["quote", "quote", "Trích dẫn"], ["rule", "minus", "Đường kẻ"]],
+  [["link", "link", "Chèn link"], ["unlink", "unlink", "Bỏ link"], ["image", "image", "Chèn ảnh"], ["video", "video", "Chèn video YouTube"], ["table", "table", "Chèn bảng"]],
+  [["source", "code", "Xem mã HTML"]],
+];
+const tableActions = [["row", "Thêm hàng"], ["column", "Thêm cột"], ["delete-row", "Xóa hàng"], ["delete-column", "Xóa cột"], ["delete-table", "Xóa bảng"]];
+---
+
+<div class="field editor" data-editor>
+  <span class="label">{label}</span>
+  <div class="toolbar" role="toolbar" aria-label="Định dạng">
+    <select data-block aria-label="Kiểu đoạn">
+      <option value="0">Đoạn văn</option><option value="2">Tiêu đề lớn</option><option value="3">Tiêu đề vừa</option><option value="4">Tiêu đề nhỏ</option>
+    </select>
+    <select data-size aria-label="Cỡ chữ">
+      <option value="">Cỡ chữ</option>{[14, 16, 18, 20, 24, 30].map((size) => <option value={`${size}px`}>{size}</option>)}
+    </select>
+    <label class="color" title="Màu chữ">A<input type="color" data-color value="#15283a" aria-label="Màu chữ" /></label>
+    <label class="color marked" title="Màu nền chữ">A<input type="color" data-highlight value="#fff2a8" aria-label="Màu nền chữ" /></label>
+    {groups.map((group) => <span class="group">{group.map(([command, icon, title]) => <button type="button" data-command={command} title={title} aria-label={title}><Icon name={icon} size={18} /></button>)}</span>)}
+    <span class="table-tools" hidden>{tableActions.map(([command, title]) => <button type="button" data-command={command}>{title}</button>)}</span>
+  </div>
+  <div class="surface"></div>
+  <textarea name={name} hidden aria-label="Mã HTML">{value}</textarea>
+</div>

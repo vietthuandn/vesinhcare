@@ -1,6 +1,6 @@
 # Vệ Sinh Care
 
-Website của công ty Vệ Sinh Care, dùng [Astro](https://astro.build), chạy trên Netlify với Netlify Database (Postgres).
+Website của công ty Vệ Sinh Care, dùng [Astro](https://astro.build), chạy trên Netlify với Netlify Database (Postgres). Ảnh tải lên được lưu trong Netlify Blobs.
 
 ## Chạy trên máy
 
@@ -8,16 +8,25 @@ Cần Node.js 24, cùng phiên bản với Netlify (xem `.nvmrc`).
 
 ```bash
 npm install
-npm run dev
+ADMIN_PASSWORD=mat-khau-thu npm run dev
 ```
 
-Để chạy cả function và database trên máy, dùng `npx netlify dev`.
+Lệnh `dev` tự mở một database trên máy. Lần đầu, chạy `npx netlify database migrations apply` để tạo bảng và nội dung ban đầu.
+
+Kiểm tra lỗi kiểu dữ liệu: `npm run check`.
 
 ## Cấu trúc
 
-- `src/pages/`: các trang web
-- `netlify/functions/`: API. `/api/health` kiểm tra kết nối database
-- `netlify/database/migrations/`: thay đổi cấu trúc database, Netlify tự áp dụng khi deploy
+- `src/pages/`: các trang web, `src/pages/admin/` là trang quản trị, `src/pages/api/` là nơi nhận form và ảnh
+- `src/lib/`: đọc và lưu dữ liệu, đăng nhập, bộ nhớ đệm
+- `netlify/functions/`: `/api/health` kiểm tra kết nối database
+- `netlify/database/migrations/`: thay đổi cấu trúc database, Netlify tự áp dụng khi deploy. Không sửa tệp đã deploy, hãy thêm tệp mới
+
+Nội dung trang web được sửa ở `/admin`, không sửa trong mã nguồn.
+
+## Tài khoản quản trị
+
+Lần đăng nhập đầu tiên tạo tài khoản `admin` với mật khẩu trong biến `ADMIN_PASSWORD` đặt trên Netlify. Sau đó mật khẩu được đổi tại `/admin/cai-dat` và biến này không còn tác dụng. Không ghi mật khẩu vào mã nguồn, vì kho mã này công khai.
 
 ## Deploy
 

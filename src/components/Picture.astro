@@ -1,0 +1,33 @@
+---
+import Icon from "./Icon.astro";
+import { srcset } from "../lib/text";
+
+/** A cover image, or a branded drawing until a real photo is uploaded. */
+interface Props {
+  src: string;
+  alt: string;
+  icon?: string;
+  sizes?: string;
+  eager?: boolean;
+}
+const { src, alt, icon = "sparkles", sizes = "(max-width: 700px) 100vw, 400px", eager = false } = Astro.props;
+---
+
+{
+  src ? (
+    <img class="picture" src={src} srcset={srcset(src)} sizes={sizes} alt={alt} loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : undefined} />
+  ) : (
+    <div class="picture placeholder">
+      <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <g fill="none" stroke-linecap="round">
+          <path d="M40 270C40 150 120 50 220 50" stroke="#378C11" stroke-width="10" opacity=".22" />
+          <path d="M150 62c110-34 220 50 220 200" stroke="#105B95" stroke-width="10" opacity=".2" />
+        </g>
+        <g fill="#105B95" opacity=".1">
+          <path d="M20 260v-80h50v80zM80 260V140h60v120zM262 260V120h56v140zM328 260v-90h52v90z" />
+        </g>
+      </svg>
+      <span class="placeholder-icon"><Icon name={icon} size={34} /></span>
+    </div>
+  )
+}

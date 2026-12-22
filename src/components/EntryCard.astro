@@ -1,0 +1,25 @@
+---
+import Icon from "./Icon.astro";
+import Picture from "./Picture.astro";
+import { entryUrl, type Entry } from "../lib/entries";
+import { formatDate } from "../lib/text";
+
+interface Props {
+  entry: Entry;
+  heading?: "h2" | "h3";
+}
+const { entry, heading: Heading = "h3" } = Astro.props;
+const { type, extra } = entry;
+const placeholder = { post: "newspaper", service: extra.icon || "sparkles", product: "spray-can", project: "building-2", job: "users" }[type];
+const note = { post: formatDate(entry.published_at), project: extra.location, product: extra.category, service: "", job: "" }[type];
+---
+
+<article class:list={["card", `card-${type}`]}>
+  <div class="card-image"><Picture src={entry.cover} alt={entry.title} icon={placeholder} /></div>
+  <div class="card-body">
+    {note && <p class="card-note">{note}</p>}
+    <Heading class="card-title"><a href={entryUrl(entry)}>{entry.title}</a></Heading>
+    {type !== "product" && entry.excerpt && <p class="card-text">{entry.excerpt}</p>}
+    {type === "product" ? <p class="price">{extra.price || "Liên hệ"}</p> : <span class="more">Xem chi tiết <Icon name="arrow-right" size={16} /></span>}
+  </div>
+</article>

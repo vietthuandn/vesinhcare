@@ -1,0 +1,49 @@
+---
+import Icon from "../../../components/Icon.astro";
+import Admin from "../../../layouts/Admin.astro";
+import { allEntries, entryUrl, TYPES, typeFromAdminPath } from "../../../lib/entries";
+import { formatDate, safeUrl } from "../../../lib/text";
+
+const type = typeFromAdminPath(Astro.params.section);
+if (!type) return Astro.redirect("/admin");
+const info = TYPES[type];
+const PER_PAGE = 30;
+const search = (Astro.url.searchParams.get("tim") ?? "").trim().slice(0, 100);
+const page = Math.max(1, Math.trunc(Number(Astro.url.searchParams.get("trang"))) || 1);
+const entries = await allEntries(type, search, PER_PAGE, (page - 1) * PER_PAGE);
+const pages = Math.ceil((entries[0]?.total ?? 0) / PER_PAGE);
+const base = `/admin/${info.admin}`;
+const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+---
+
+<Admin title={info.label}>
+  <a slot="actions" class="button" href={`${base}/moi`}><Icon name="plus" size={18} />Thêm {info.singular}</a>
+  <form class="search" role="search">
+    <input name="tim" type="search" value={search} placeholder={`Tìm ${info.singular}`} aria-label={`Tìm ${info.singular}`} />
+    <button class="button small outline"><Icon name="search" size={16} />Tìm</button>
+  </form>
+  <div class="box table-box">
+    <table>
+      <thead><tr><th></th><th>Tiêu đề</th><th>Trạng thái</th><th>{info.manualOrder ? "Thứ tự" : "Ngày đăng"}</th>{type === "job" && <th>Hạn nộp</th>}<th></th></tr></thead>
+      <tbody>
+        {entries.map((entry) => (
+          <tr>
+            <td class="thumb">{safeUrl(entry.cover) ? <img src={entry.cover.replace(/^(\/media\/[\w-]+)\.webp$/, "$1-sm.webp")} alt="" loading="lazy" /> : <span><Icon name="image" size={18} /></span>}</td>
+            <td><a class="title" href={`${base}/${entry.id}`}>{entry.title}</a>{entry.featured && <span class="chip">Nổi bật</span>}</td>
+            <td>
+              {entry.status === "draft" ? <span class="chip gray">Bản nháp</span>
+                : entry.expires_on && entry.expires_on < today ? <span class="chip gray">Hết hạn</span>
+                : entry.published_at > new Date() ? <span class="chip gray">Hẹn giờ</span>
+                : <span class="chip green">Đang hiện</span>}
+            </td>
+            <td>{info.manualOrder ? entry.sort : formatDate(entry.published_at)}</td>
+            {type === "job" && <td>{entry.expires_on ? entry.expires_on.split("-").reverse().join("/") : "Không hạn"}</td>}
+            <td class="actions"><a href={`${entryUrl(entry)}?xem-truoc`} target="_blank" title="Xem" aria-label="Xem"><Icon name="eye" size={18} /></a><a href={`${base}/${entry.id}`} title="Sửa" aria-label="Sửa"><Icon name="pencil" size={18} /></a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    {entries.length === 0 && <p class="muted">{search ? "Không tìm thấy kết quả." : `Chưa có ${info.singular} nào. Bấm “Thêm ${info.singular}” để bắt đầu.`}</p>}
+  </div>
+  {pages > 1 && <nav class="pager">{Array.from({ length: pages }, (_, i) => <a href={`?trang=${i + 1}&tim=${encodeURIComponent(search)}`} aria-current={i + 1 === page ? "page" : undefined}>{i + 1}</a>)}</nav>}
+</Admin>

@@ -1,0 +1,24 @@
+---
+import Icon from "./Icon.astro";
+import { getSettings } from "../lib/settings";
+import { telUrl } from "../lib/text";
+const { company, home } = await getSettings();
+---
+
+{home.cta_title && (
+  <section class="cta">
+    <div class="wrap cta-row">
+      <div>
+        <h2>{home.cta_title}</h2>
+        {home.cta_text && <p>{home.cta_text}</p>}
+      </div>
+      <a class="button light" href="/lien-he">Nhận báo giá <Icon name="arrow-right" size={18} /></a>
+      {company.phone && (
+        <a class="cta-phone" href={telUrl(company.phone)}>
+          <span class="round-icon"><Icon name="phone" size={24} /></span>
+          <span>Gọi tư vấn<strong>{company.phone}</strong></span>
+        </a>
+      )}
+    </div>
+  </section>
+)}

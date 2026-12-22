@@ -1,0 +1,14 @@
+---
+import Icon from "../Icon.astro";
+const { name, value, label } = Astro.props as { name: string; value: string; label: string };
+---
+
+<div class="field image-field" data-image-field>
+  <span class="label">{label}</span>
+  <input type="hidden" name={name} value={value} />
+  <div class="image-preview"></div>
+  <div class="buttons">
+    <button type="button" class="button small outline" data-pick><Icon name="image" size={16} />Chọn ảnh</button>
+    <button type="button" class="button small plain" data-clear>Bỏ ảnh</button>
+  </div>
+</div>
