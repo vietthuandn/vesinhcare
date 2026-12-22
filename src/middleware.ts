@@ -32,6 +32,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
     const target = await newAddress(decodePath(path));
     if (target) return context.redirect(target, 301);
   }
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "SAMEORIGIN");
+  response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   if (preview) {
     response.headers.set("Cache-Control", "private, no-store");
   } else if (response.status === 200 && locals.netlify?.context.deploy?.context === "production") {
