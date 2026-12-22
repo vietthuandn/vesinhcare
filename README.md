@@ -4,7 +4,7 @@ Website của công ty Vệ Sinh Care, dùng [Astro](https://astro.build), chạ
 
 ## Chạy trên máy
 
-Cần Node.js 22.23.4 trở lên.
+Cần Node.js 24, cùng phiên bản với Netlify (xem `.nvmrc`).
 
 ```bash
 npm install
