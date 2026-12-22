@@ -18,3 +18,7 @@ npm run dev
 - `src/pages/`: các trang web
 - `netlify/functions/`: API. `/api/health` kiểm tra kết nối database
 - `netlify/database/migrations/`: thay đổi cấu trúc database, Netlify tự áp dụng khi deploy
+
+## Deploy
+
+Netlify tự build và deploy mỗi khi nhánh `main` thay đổi. Cấu hình nằm trong `netlify.toml`.
