@@ -31,3 +31,5 @@ Lần đăng nhập đầu tiên tạo tài khoản `admin` với mật khẩu t
 ## Deploy
 
 Netlify tự build và deploy mỗi khi nhánh `main` thay đổi. Cấu hình nằm trong `netlify.toml`.
+
+Function trên Netlify không cho phép `require()` một ES module. Khi thêm thư viện có dùng cách này, hãy thêm nó và mọi gói nó cần vào `noExternal` trong `astro.config.mjs`, nếu không trang sẽ báo lỗi 500 dù chạy trên máy vẫn bình thường.
