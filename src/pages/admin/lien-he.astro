@@ -1,0 +1,36 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { query } from "../../lib/db";
+import type { Contact } from "../../lib/stats";
+import { formatDateTime, telUrl } from "../../lib/text";
+
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  const id = Number(form.get("id"));
+  if (Number.isSafeInteger(id)) {
+    if (form.get("action") === "delete") await query("DELETE FROM contacts WHERE id = $1", [id]);
+    else await query("UPDATE contacts SET handled = NOT handled WHERE id = $1", [id]);
+  }
+  return Astro.redirect("/admin/lien-he?da-luu");
+}
+const contacts = await query<Contact>("SELECT * FROM contacts ORDER BY handled, created_at DESC LIMIT 200");
+---
+
+<Admin title="Liên hệ">
+  {contacts.map((item) => (
+    <article class:list={["box", "message", { handled: item.handled }]}>
+      <div>
+        <h2>{item.name}</h2>
+        <p><a href={telUrl(item.phone)}>{item.phone}</a>{item.email && <> · <a href={`mailto:${item.email}`}>{item.email}</a></>}</p>
+        {item.service && <p><strong>{item.service}</strong></p>}
+        {item.message && <p class="message-text">{item.message}</p>}
+        <time class="muted">{formatDateTime(item.created_at)}</time>
+      </div>
+      <div class="buttons">
+        <form method="post"><input type="hidden" name="id" value={item.id} /><button class="button small outline">{item.handled ? "Đánh dấu chưa xử lý" : "Đã xử lý"}</button></form>
+        <form method="post" data-confirm={`Xóa liên hệ của ${item.name}?`}><input type="hidden" name="id" value={item.id} /><button class="button small plain" disabled name="action" value="delete">Xóa</button></form>
+      </div>
+    </article>
+  ))}
+  {contacts.length === 0 && <p class="box muted">Chưa có liên hệ nào. Yêu cầu khách gửi từ trang web sẽ hiện ở đây.</p>}
+</Admin>

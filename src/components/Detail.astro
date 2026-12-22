@@ -1,0 +1,129 @@
+---
+import Site from "../layouts/Site.astro";
+import CallToAction from "./CallToAction.astro";
+import ContactForm from "./ContactForm.astro";
+import EntryCard from "./EntryCard.astro";
+import Icon from "./Icon.astro";
+import PageHead from "./PageHead.astro";
+import Picture from "./Picture.astro";
+import { entryUrl, relatedEntries, serviceLinks, TYPES, type Entry } from "../lib/entries";
+import { getSettings } from "../lib/settings";
+import { formatDate, safeUrl, srcset, telUrl } from "../lib/text";
+
+/** The page of one post, service, product, project or job. */
+const { entry } = Astro.props as { entry: Entry };
+const { type, extra } = entry;
+const info = TYPES[type];
+const [{ company }, services, related] = await Promise.all([getSettings(), serviceLinks(), relatedEntries(entry, type === "product" ? 4 : 3)]);
+const origin = process.env.URL ?? Astro.url.origin;
+const url = origin + entryUrl(entry);
+const absolute = (path: string) => (safeUrl(path) ? new URL(path, origin).href : undefined);
+const images = [entry.cover, ...entry.gallery.map((item) => item.image)].filter(safeUrl);
+const organization = { "@type": "Organization", name: company.legal_name || company.name, url: origin };
+const description = entry.meta_description || entry.excerpt;
+
+const schemas: Record<Entry["type"], object> = {
+  post: {
+    "@type": "Article", headline: entry.title, description, image: absolute(entry.cover), author: organization, publisher: organization,
+    datePublished: entry.published_at.toISOString(), dateModified: entry.updated_at.toISOString(), mainEntityOfPage: url,
+  },
+  service: { "@type": "Service", name: entry.title, description, image: absolute(entry.cover), provider: { "@id": `${origin}/#business` }, url },
+  product: {
+    "@type": "Product", name: entry.title, description, image: images.map(absolute), category: extra.category || undefined,
+    brand: extra.origin ? { "@type": "Brand", name: extra.origin } : undefined, url,
+  },
+  project: { "@type": "CreativeWork", name: entry.title, description, image: images.map(absolute), creator: organization, url },
+  job: {
+    "@type": "JobPosting", title: entry.title, description: entry.body || entry.excerpt, datePosted: entry.published_at.toISOString(),
+    validThrough: entry.expires_on ? `${entry.expires_on}T23:59:59+07:00` : undefined, hiringOrganization: organization,
+    employmentType: { "Toàn thời gian": "FULL_TIME", "Bán thời gian": "PART_TIME", "Thời vụ": "TEMPORARY" }[extra.employment],
+    jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", streetAddress: extra.location || company.address, addressCountry: "VN" } },
+  },
+};
+
+const facts = [
+  ...info.extraFields
+    .filter((field) => !["icon", "price"].includes(field.name))
+    .map((field) => ({ label: field.label, value: extra[field.name] || (field.name === "salary" ? "Thỏa thuận" : "") })),
+  { label: "Hạn nộp hồ sơ", value: entry.expires_on ? entry.expires_on.split("-").reverse().join("/") : "" },
+].filter((fact) => fact.value && type !== "post");
+const withForm = type === "service" || type === "job";
+---
+
+<Site title={entry.meta_title || entry.title} description={description} image={entry.cover} schema={{ "@context": "https://schema.org", ...schemas[type] }} noindex={entry.status === "draft"}>
+  {entry.status === "draft" && <p class="draft-note">Bản nháp, khách chưa xem được.</p>}
+  <PageHead title={entry.title} text={type === "service" ? entry.excerpt : undefined} trail={[{ label: type === "post" ? "Tin tức" : info.label, href: `/${info.path}` }]} />
+
+  {(type === "product" || type === "project") && (
+    <section class="section showcase">
+      <div class="wrap showcase-grid">
+        <div>
+          <div class="gallery-main"><Picture src={images[0] ?? ""} alt={entry.title} icon={type === "product" ? "spray-can" : "building-2"} sizes="(max-width: 900px) 100vw, 600px" eager /></div>
+          {images.length > 1 && (
+            <div class="gallery-thumbs">
+              {images.map((image, i) => (
+                <button type="button" data-image={image} aria-current={i === 0 ? "true" : "false"} aria-label={`Xem ảnh ${i + 1}`}>
+                  <img src={image} srcset={srcset(image)} sizes="90px" alt="" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+        <div class="showcase-text">
+          {type === "product" && <p class="price large">{extra.price || "Liên hệ"}</p>}
+          {entry.excerpt && <p class="lead">{entry.excerpt}</p>}
+          {facts.length > 0 && <dl class="facts">{facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
+          <div class="button-row">
+            {company.phone && <a class="button" href={telUrl(company.phone)}><Icon name="phone" size={18} />{company.phone}</a>}
+            <a class="button outline" href="/lien-he">Gửi yêu cầu</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section">
+    <div class:list={["wrap", { "with-aside": withForm, narrow: type === "post", "text-only": type === "product" || type === "project" }]}>
+      <article>
+        {type === "post" && (
+          <p class="post-meta"><Icon name="calendar" size={16} /><time datetime={entry.published_at.toISOString()}>{formatDate(entry.published_at)}</time>{extra.category && <span>{extra.category}</span>}</p>
+        )}
+        {type === "job" && <dl class="facts">{facts.map((fact) => <div><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}</dl>}
+        {(type === "service" || ((type === "post" || type === "job") && entry.cover)) && (
+          <div class="article-cover"><Picture src={entry.cover} alt={entry.title} icon={extra.icon} sizes="(max-width: 900px) 100vw, 800px" eager /></div>
+        )}
+        {(type === "post" || type === "job") && entry.excerpt && <p class="lead">{entry.excerpt}</p>}
+        {type === "product" && entry.body && <h2 class="detail-title">Thông tin chi tiết</h2>}
+        <div class="rich" set:html={entry.body} />
+        {type === "service" && entry.gallery.length > 0 && (
+          <div class="photo-grid">{entry.gallery.filter((item) => safeUrl(item.image)).map((item) => <img src={item.image} srcset={srcset(item.image)} sizes="(max-width: 700px) 50vw, 260px" alt={entry.title} loading="lazy" />)}</div>
+        )}
+      </article>
+      {withForm && (
+        <aside>
+          <div class="panel">
+            <h2>{type === "job" ? "Ứng tuyển" : "Nhận báo giá"}</h2>
+            <p>{type === "job" ? "Để lại thông tin, chúng tôi sẽ liên hệ lại." : "Cho chúng tôi biết nhu cầu của bạn."}</p>
+            <ContactForm services={type === "job" ? [{ title: `Ứng tuyển: ${entry.title}` }] : services} selected={type === "job" ? `Ứng tuyển: ${entry.title}` : entry.title} />
+          </div>
+          {type === "service" && (
+            <nav class="panel" aria-label="Các dịch vụ">
+              <h2>Các dịch vụ</h2>
+              <ul class="side-links">{services.map((service) => <li><a href={`/dich-vu/${service.slug}`} aria-current={service.slug === entry.slug ? "page" : undefined}>{service.title}</a></li>)}</ul>
+            </nav>
+          )}
+        </aside>
+      )}
+    </div>
+  </section>
+
+  {related.length > 0 && type !== "service" && (
+    <section class="section tinted">
+      <div class="wrap">
+        <h2 class="section-title">{{ product: "Sản phẩm liên quan", project: "Công trình khác", post: "Bài viết liên quan", job: "Vị trí khác" }[type]}</h2>
+        <div class:list={["grid", { four: type === "product" }]}>{related.map((item) => <EntryCard entry={item} />)}</div>
+      </div>
+    </section>
+  )}
+  <CallToAction />
+</Site>

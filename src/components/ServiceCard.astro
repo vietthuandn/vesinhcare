@@ -1,0 +1,18 @@
+---
+import Icon from "./Icon.astro";
+import Picture from "./Picture.astro";
+import { entryUrl, type Entry } from "../lib/entries";
+
+const { entry, heading: Heading = "h3" } = Astro.props as { entry: Entry; heading?: "h2" | "h3" };
+const icon = entry.extra.icon || "sparkles";
+---
+
+<article class="service-card">
+  <div class="service-text">
+    <span class="round-icon"><Icon name={icon} size={22} /></span>
+    <Heading><a href={entryUrl(entry)}>{entry.title}</a></Heading>
+    <p>{entry.excerpt}</p>
+    <span class="more">Xem chi tiết <Icon name="arrow-right" size={16} /></span>
+  </div>
+  <div class="service-image"><Picture src={entry.cover} alt={entry.title} icon={icon} sizes="240px" /></div>
+</article>

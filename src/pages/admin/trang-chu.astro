@@ -1,0 +1,72 @@
+---
+import ImageField from "../../components/admin/ImageField.astro";
+import ListField from "../../components/admin/ListField.astro";
+import Admin from "../../layouts/Admin.astro";
+import { refreshPublicPages } from "../../lib/cache";
+import { getSettings, saveSettings, settingsFromForm } from "../../lib/settings";
+
+if (Astro.request.method === "POST") {
+  await saveSettings("home", settingsFromForm("home", await Astro.request.formData()));
+  await refreshPublicPages(Astro.locals.netlify?.context.deploy?.context);
+  return Astro.redirect("/admin/trang-chu?da-luu");
+}
+const { home } = await getSettings();
+---
+
+<Admin title="Trang chủ">
+  <button slot="actions" class="button" form="home">Lưu thay đổi</button>
+  <form id="home" method="post" data-guard>
+    <section class="box">
+      <h2>Banner</h2>
+      <ListField name="banners" label="Các banner" hint="Có từ 2 banner trở lên thì tự chạy lần lượt." value={home.banners} addLabel="Thêm banner" columns={[
+        { name: "image", label: "Ảnh (nên dùng ảnh ngang, từ 1600px)", kind: "image" },
+        { name: "tag", label: "Dòng nhỏ phía trên" },
+        { name: "title", label: "Tiêu đề" },
+        { name: "highlight", label: "Phần tiêu đề màu xanh lá" },
+        { name: "text", label: "Mô tả", kind: "long" },
+        { name: "button_text", label: "Chữ trên nút" },
+        { name: "button_link", label: "Link của nút" },
+      ]} />
+      <ListField name="highlights" label="Dòng cam kết dưới banner" value={home.highlights} columns={[{ name: "icon", label: "Biểu tượng", kind: "icon" }, { name: "title", label: "Nội dung" }]} />
+    </section>
+    <section class="box">
+      <h2>Dịch vụ</h2>
+      <label class="field">Tiêu đề<input name="services_title" value={home.services_title} /></label>
+      <label class="field">Mô tả<input name="services_text" value={home.services_text} /></label>
+      <p class="muted">Trang chủ hiện 6 dịch vụ. Đánh dấu “Ưu tiên ở trang chủ” trong từng dịch vụ để chọn.</p>
+    </section>
+    <section class="box">
+      <h2>Giới thiệu ngắn</h2>
+      <label class="field">Tiêu đề<input name="about_title" value={home.about_title} /></label>
+      <label class="field">Nội dung<textarea name="about_text" rows="4">{home.about_text}</textarea></label>
+      <ImageField name="about_image" value={home.about_image} label="Ảnh" />
+      <ListField name="about_points" label="Các ý chính" value={home.about_points} columns={[{ name: "text", label: "Nội dung" }]} />
+      <ListField name="stats" label="Số liệu" hint="Ví dụ: 10+ / Năm kinh nghiệm. Để trống thì khung số liệu tự ẩn." value={home.stats} columns={[{ name: "value", label: "Con số" }, { name: "label", label: "Ý nghĩa" }]} />
+    </section>
+    <section class="box">
+      <h2>Quy trình làm việc</h2>
+      <ListField name="steps" label="Các bước" hint="Đẹp nhất với 4 bước." value={home.steps} addLabel="Thêm bước" columns={[{ name: "title", label: "Tên bước" }, { name: "text", label: "Mô tả", kind: "long" }]} />
+    </section>
+    <section class="box">
+      <h2>Lý do chọn chúng tôi</h2>
+      <label class="field">Tiêu đề<input name="why_title" value={home.why_title} /></label>
+      <label class="field">Nội dung<textarea name="why_text" rows="3">{home.why_text}</textarea></label>
+      <ImageField name="why_image" value={home.why_image} label="Ảnh" />
+      <ListField name="why_points" label="Các lý do" value={home.why_points} columns={[{ name: "icon", label: "Biểu tượng", kind: "icon" }, { name: "title", label: "Nội dung" }]} />
+    </section>
+    <section class="box">
+      <h2>Câu hỏi thường gặp</h2>
+      <ListField name="faqs" label="Câu hỏi" value={home.faqs} addLabel="Thêm câu hỏi" columns={[{ name: "question", label: "Câu hỏi" }, { name: "answer", label: "Trả lời", kind: "long" }]} />
+    </section>
+    <section class="box">
+      <h2>Ý kiến khách hàng</h2>
+      <ListField name="testimonials" label="Ý kiến" hint="Chỉ nhập ý kiến thật. Để trống thì phần này tự ẩn." value={home.testimonials} addLabel="Thêm ý kiến" columns={[{ name: "quote", label: "Nội dung", kind: "long" }, { name: "name", label: "Tên khách" }, { name: "role", label: "Chức vụ, công ty" }, { name: "image", label: "Ảnh", kind: "image" }]} />
+    </section>
+    <section class="box">
+      <h2>Dải kêu gọi cuối trang</h2>
+      <label class="field">Tiêu đề<input name="cta_title" value={home.cta_title} /></label>
+      <label class="field">Mô tả<input name="cta_text" value={home.cta_text} /></label>
+    </section>
+    <button class="button">Lưu thay đổi</button>
+  </form>
+</Admin>

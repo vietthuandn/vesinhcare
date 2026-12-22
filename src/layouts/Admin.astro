@@ -1,0 +1,62 @@
+---
+import "@fontsource/be-vietnam-pro/400.css";
+import "@fontsource/be-vietnam-pro/500.css";
+import "@fontsource/be-vietnam-pro/600.css";
+import "@fontsource/be-vietnam-pro/700.css";
+import "../styles/admin.css";
+import Icon from "../components/Icon.astro";
+import { query } from "../lib/db";
+
+const { title } = Astro.props as { title: string };
+const [{ waiting }] = await query<{ waiting: number }>("SELECT COUNT(*)::int AS waiting FROM contacts WHERE NOT handled");
+const path = Astro.url.pathname.replace(/\/+$/, "");
+const menu = [
+  { label: "Dashboard", href: "/admin", icon: "layout-dashboard" },
+  { label: "Trang chủ", href: "/admin/trang-chu", icon: "house" },
+  { label: "Bài viết", href: "/admin/bai-viet", icon: "newspaper" },
+  { label: "Dịch vụ", href: "/admin/dich-vu", icon: "spray-can" },
+  { label: "Sản phẩm", href: "/admin/san-pham", icon: "package" },
+  { label: "Công trình", href: "/admin/cong-trinh", icon: "building-2" },
+  { label: "Tuyển dụng", href: "/admin/tuyen-dung", icon: "user-plus" },
+  { label: "Giới thiệu", href: "/admin/gioi-thieu", icon: "info" },
+  { label: "Liên hệ", href: "/admin/lien-he", icon: "inbox", count: waiting },
+  { label: "Nhận tin", href: "/admin/nhan-tin", icon: "bell" },
+  { label: "Cài đặt", href: "/admin/cai-dat", icon: "settings" },
+];
+const saved = Astro.url.searchParams.has("da-luu");
+---
+
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>{title} | Quản trị</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="/admin"><img src="/logo.svg" alt="Care VN" width="70" height="50" /><span>Quản trị</span></a>
+      <nav aria-label="Quản trị">
+        {menu.map(({ label, href, icon, count }) => (
+          <a href={href} aria-current={path === href || (href !== "/admin" && path.startsWith(`${href}/`)) ? "page" : undefined}>
+            <Icon name={icon} size={20} />{label}{count ? <span class="badge">{count}</span> : null}
+          </a>
+        ))}
+      </nav>
+      <div class="side-end">
+        <a href="/" target="_blank"><Icon name="external-link" size={20} />Xem trang web</a>
+        <form method="post" action="/admin/dang-xuat"><button><Icon name="log-out" size={20} />Đăng xuất</button></form>
+      </div>
+    </aside>
+    <main>
+      <header class="top"><h1>{title}</h1><slot name="actions" /></header>
+      {saved && <p class="notice ok" role="status">Đã lưu.</p>}
+      <slot />
+    </main>
+    <script>
+      import "../scripts/admin";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+---
+// Drawing shown in a banner that has no photo yet: a crew cleaning the glass front of a tower.
+const windows = Array.from({ length: 28 }, (_, i) => ({ x: 300 + (i % 4) * 72, y: 70 + Math.floor(i / 4) * 78, clean: i % 4 < 2 }));
+---
+
+<svg class="hero-scene" viewBox="0 0 720 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE6F6" /><stop offset="1" stop-color="#F1F9EC" /></linearGradient>
+    <linearGradient id="clean" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E9F7FF" /><stop offset=".5" stop-color="#8CC6EC" /><stop offset="1" stop-color="#5AA5DA" /></linearGradient>
+  </defs>
+  <rect width="720" height="560" fill="url(#sky)" />
+  <circle cx="600" cy="90" r="150" fill="#fff" opacity=".5" />
+  <g fill="#105B95" opacity=".14"><path d="M0 560V330h90v230zM100 560V260h80v300zM190 560V360h80v200zM640 560V240h80v320z" /></g>
+  <g fill="#378C11" opacity=".18"><path d="M50 560V410h80v150zM210 560V430h70v130z" /></g>
+  <rect x="284" y="40" width="320" height="520" fill="#105B95" />
+  <rect x="284" y="40" width="320" height="14" fill="#378C11" />
+  {windows.map((w) => <rect x={w.x} y={w.y} width="60" height="64" rx="3" fill={w.clean ? "url(#clean)" : "#3F7FB2"} />)}
+  <g stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"><path d="M314 118l24-28M386 196l24-28M314 352l24-28" /></g>
+  <g stroke="#0B2F4F" stroke-width="3"><path d="M330 40v300M560 40v300" /></g>
+  <g>
+    <circle cx="400" cy="246" r="19" fill="#F0C39B" />
+    <path d="M380 243a20 20 0 0140 0z" fill="#F2B705" /><rect x="376" y="241" width="50" height="5" rx="2" fill="#F2B705" />
+    <path d="M374 345v-52a26 26 0 0152 0v52z" fill="#378C11" />
+    <path d="M420 288l38-38" stroke="#378C11" stroke-width="15" stroke-linecap="round" />
+    <path d="M456 252l12-14M452 226l34 28" stroke="#0B2F4F" stroke-width="6" stroke-linecap="round" />
+    <circle cx="500" cy="256" r="19" fill="#E8B58A" />
+    <path d="M480 253a20 20 0 0140 0z" fill="#F2B705" /><rect x="474" y="251" width="50" height="5" rx="2" fill="#F2B705" />
+    <path d="M474 345v-42a26 26 0 0152 0v42z" fill="#4479C4" />
+    <path d="M520 300l26-46" stroke="#4479C4" stroke-width="15" stroke-linecap="round" />
+    <rect x="536" y="226" width="22" height="30" rx="5" fill="#fff" />
+  </g>
+  <rect x="312" y="338" width="266" height="52" rx="5" fill="#F2B705" />
+  <g fill="#0B2F4F" opacity=".85"><path d="M330 338h20l-18 52h-20zM380 338h20l-18 52h-20zM430 338h20l-18 52h-20zM480 338h20l-18 52h-20zM530 338h20l-18 52h-20z" /></g>
+  <g fill="#fff" opacity=".9"><circle cx="488" cy="212" r="7" /><circle cx="508" cy="196" r="4" /><circle cx="470" cy="200" r="4" /><circle cx="576" cy="214" r="6" /></g>
+  <g fill="#378C11"><circle cx="80" cy="520" r="46" /><circle cx="130" cy="535" r="38" /><circle cx="668" cy="528" r="48" /></g>
+</svg>

@@ -1,14 +1,177 @@
 ---
+import CallToAction from "../components/CallToAction.astro";
+import EntryCard from "../components/EntryCard.astro";
+import HeroScene from "../components/HeroScene.astro";
+import Icon from "../components/Icon.astro";
+import Picture from "../components/Picture.astro";
+import ServiceCard from "../components/ServiceCard.astro";
+import Site from "../layouts/Site.astro";
+import { highlightedEntries } from "../lib/entries";
+import { getSettings } from "../lib/settings";
+import { safeUrl, srcset, telUrl } from "../lib/text";
+
+const [{ company, home }, services, products, projects, posts] = await Promise.all([
+  getSettings(),
+  highlightedEntries("service", 6),
+  highlightedEntries("product", 4),
+  highlightedEntries("project", 3),
+  highlightedEntries("post", 3),
+]);
+const faqSchema = home.faqs.length > 0 ? {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: home.faqs.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })),
+} : undefined;
 ---
 
-<!doctype html>
-<html lang="vi">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vệ Sinh Care</title>
-  </head>
-  <body>
-    <h1>Vệ Sinh Care</h1>
-  </body>
-</html>
+<Site schema={faqSchema}>
+  {home.banners.length === 0 && <h1 class="visually-hidden">{company.name}</h1>}
+  {home.banners.length > 0 && (
+    <section class="hero" aria-label="Giới thiệu nhanh">
+      <div class="slides">
+        {home.banners.map((banner, i) => {
+          const Title = i === 0 ? "h1" : "h2";
+          return (
+            <div class:list={["slide", { active: i === 0 }]}>
+              <div class="slide-image">
+                {safeUrl(banner.image)
+                  ? <img src={banner.image} srcset={srcset(banner.image)} sizes="(max-width: 900px) 100vw, 55vw" alt="" loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : undefined} />
+                  : <HeroScene />}
+              </div>
+              <div class="wrap slide-row">
+                <div class="slide-text">
+                  {banner.tag && <p class="tag">{banner.tag}</p>}
+                  <Title>{banner.title}{banner.highlight && <Fragment>{" "}<em>{banner.highlight}</em></Fragment>}</Title>
+                  {banner.text && <p class="slide-lead">{banner.text}</p>}
+                  <div class="button-row">
+                    {safeUrl(banner.button_link) && banner.button_text && <a class="button" href={safeUrl(banner.button_link)}>{banner.button_text} <Icon name="arrow-right" size={18} /></a>}
+                    <a class="button outline" href="/dich-vu">Xem dịch vụ</a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      {home.banners.length > 1 && <div class="slide-dots">{home.banners.map((_, i) => <button type="button" aria-label={`Banner ${i + 1}`} aria-current={i === 0 ? "true" : "false"} />)}</div>}
+      {company.phone && (
+        <a class="hero-call" href={telUrl(company.phone)}>
+          <span class="hero-call-title">Cần tư vấn vệ sinh?</span>
+          <span class="round-icon"><Icon name="phone" size={20} /></span>
+          <span><strong>{company.phone}</strong>Gọi ngay</span>
+        </a>
+      )}
+    </section>
+  )}
+
+  {home.highlights.length > 0 && (
+    <ul class="wrap highlights">{home.highlights.map((item) => <li><Icon name={item.icon} size={26} />{item.title}</li>)}</ul>
+  )}
+
+  {services.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 class="section-title">{home.services_title || "Dịch vụ"}</h2>
+          {home.services_text && <p>{home.services_text}</p>}
+        </div>
+        <div class="grid">{services.map((entry) => <ServiceCard entry={entry} />)}</div>
+        <p class="section-more"><a class="button outline" href="/dich-vu">Xem tất cả dịch vụ</a></p>
+      </div>
+    </section>
+  )}
+
+  {home.about_title && (
+    <section class="section tinted">
+      <div class:list={["wrap", "about", { "with-stats": home.stats.length > 0 }]}>
+        <div class="about-image"><Picture src={home.about_image} alt={home.about_title} icon="users" sizes="(max-width: 900px) 100vw, 420px" /></div>
+        <div>
+          <h2 class="section-title">{home.about_title}</h2>
+          <p>{home.about_text}</p>
+          <ul class="checks">{home.about_points.map((point) => <li><Icon name="badge-check" size={20} />{point.text}</li>)}</ul>
+          <a class="button" href="/gioi-thieu">Tìm hiểu thêm <Icon name="arrow-right" size={18} /></a>
+        </div>
+        {home.stats.length > 0 && <dl class="stats">{home.stats.map((stat) => <div><dt>{stat.label}</dt><dd>{stat.value}</dd></div>)}</dl>}
+      </div>
+    </section>
+  )}
+
+  {home.steps.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title">Quy trình làm việc</h2></div>
+        <ol class="steps">{home.steps.map((step, i) => <li><span class="step-number">{i + 1}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></li>)}</ol>
+      </div>
+    </section>
+  )}
+
+  {home.why_title && (
+    <section class="why">
+      <div class="wrap why-row">
+        <div>
+          <h2 class="section-title">{home.why_title}</h2>
+          <p>{home.why_text}</p>
+          <ul>{home.why_points.map((point) => <li><Icon name={point.icon} size={28} />{point.title}</li>)}</ul>
+        </div>
+        <div class="why-image"><Picture src={home.why_image} alt="" icon="shield-check" sizes="(max-width: 900px) 100vw, 460px" /></div>
+      </div>
+    </section>
+  )}
+
+  {products.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head split"><h2 class="section-title">Sản phẩm</h2><a class="more" href="/san-pham">Xem tất cả <Icon name="arrow-right" size={16} /></a></div>
+        <div class="grid four">{products.map((entry) => <EntryCard entry={entry} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {projects.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head split"><h2 class="section-title">Công trình đã thực hiện</h2><a class="more" href="/cong-trinh">Xem tất cả <Icon name="arrow-right" size={16} /></a></div>
+        <div class="grid">{projects.map((entry) => <EntryCard entry={entry} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {home.faqs.length > 0 && (
+    <section class="section tinted">
+      <div class="wrap faq">
+        <div>
+          <h2 class="section-title">Câu hỏi thường gặp</h2>
+          <p>Chưa thấy câu trả lời bạn cần? Hãy gửi câu hỏi cho chúng tôi.</p>
+          <a class="button" href="/lien-he">Đặt câu hỏi</a>
+        </div>
+        <div class="faq-list">{home.faqs.map((faq) => <details name="faq"><summary>{faq.question}<Icon name="plus" size={20} /></summary><p>{faq.answer}</p></details>)}</div>
+      </div>
+    </section>
+  )}
+
+  {home.testimonials.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title">Khách hàng nói về chúng tôi</h2></div>
+        <div class="grid">
+          {home.testimonials.map((item) => (
+            <figure class="quote">
+              <blockquote>{item.quote}</blockquote>
+              <figcaption>{safeUrl(item.image) && <img src={item.image} srcset={srcset(item.image)} sizes="48px" alt="" loading="lazy" />}<span><strong>{item.name}</strong>{item.role}</span></figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <div class="section-head split"><h2 class="section-title">Tin tức</h2><a class="more" href="/tin-tuc">Xem tất cả <Icon name="arrow-right" size={16} /></a></div>
+        <div class="grid">{posts.map((entry) => <EntryCard entry={entry} />)}</div>
+      </div>
+    </section>
+  )}
+  <CallToAction />
+</Site>

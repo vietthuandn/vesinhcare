@@ -1,0 +1,51 @@
+---
+import Admin from "../../layouts/Admin.astro";
+import { dashboard } from "../../lib/stats";
+import { formatDateTime } from "../../lib/text";
+
+const { totals, days, pages, contacts, subscribers } = await dashboard();
+const number = (value: number) => value.toLocaleString("vi-VN");
+const peak = Math.max(1, ...days.map((day) => day.views));
+---
+
+<Admin title="Dashboard">
+  <dl class="tiles">
+    <div class="live"><dt>Đang online</dt><dd>{number(totals.online)}</dd></div>
+    <div><dt>Khách hôm nay</dt><dd>{number(totals.visitors_today)}</dd></div>
+    <div><dt>Lượt xem hôm nay</dt><dd>{number(totals.today)}</dd></div>
+    <div><dt>Lượt xem 30 ngày</dt><dd>{number(totals.month)}</dd></div>
+  </dl>
+
+  <section class="box">
+    <h2>Lượt xem 14 ngày qua</h2>
+    <ol class="chart">
+      {days.map((day) => (
+        <li title={`${day.day}: ${day.views} lượt xem, ${day.visitors} khách`}>
+          <span class="value">{day.views > 0 ? number(day.views) : ""}</span>
+          <span class="bar" style={`height:${(day.views / peak) * 150}px`}></span>
+          <span class="day">{day.day}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <div class="columns">
+    <section class="box">
+      <h2>Liên hệ gần đây</h2>
+      {contacts.map((item) => (
+        <a class="row" href="/admin/lien-he"><span><strong>{item.name}</strong>{item.phone}{item.service && `, ${item.service}`}</span><time>{formatDateTime(item.created_at)}</time></a>
+      ))}
+      {contacts.length === 0 && <p class="muted">Chưa có liên hệ nào.</p>}
+    </section>
+    <section class="box">
+      <h2>Đăng ký nhận tin gần đây</h2>
+      {subscribers.map((item) => <div class="row"><span>{item.email}</span><time>{formatDateTime(item.created_at)}</time></div>)}
+      {subscribers.length === 0 && <p class="muted">Chưa có ai đăng ký.</p>}
+    </section>
+    <section class="box">
+      <h2>Trang được xem nhiều (30 ngày)</h2>
+      {pages.map((page) => <a class="row" href={page.path} target="_blank"><span>{page.path}</span><span>{number(page.views)}</span></a>)}
+      {pages.length === 0 && <p class="muted">Chưa có lượt xem.</p>}
+    </section>
+  </div>
+</Admin>

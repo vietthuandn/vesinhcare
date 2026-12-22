@@ -1,0 +1,8 @@
+---
+import Detail from "../../components/Detail.astro";
+import { entryBySlug } from "../../lib/entries";
+const entry = await entryBySlug("product", Astro.params.slug!, Boolean(Astro.locals.user));
+if (!entry) return Astro.rewrite("/404");
+---
+
+<Detail entry={entry} />

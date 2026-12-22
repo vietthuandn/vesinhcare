@@ -1,0 +1,29 @@
+---
+import Editor from "../../components/admin/Editor.astro";
+import ImageField from "../../components/admin/ImageField.astro";
+import Admin from "../../layouts/Admin.astro";
+import { refreshPublicPages } from "../../lib/cache";
+import { getSettings, saveSettings, settingsFromForm } from "../../lib/settings";
+import { cleanHtml } from "../../lib/text";
+
+if (Astro.request.method === "POST") {
+  const about = settingsFromForm("about", await Astro.request.formData());
+  await saveSettings("about", { ...about, title: about.title || "Giới thiệu", body: cleanHtml(about.body) });
+  await refreshPublicPages(Astro.locals.netlify?.context.deploy?.context);
+  return Astro.redirect("/admin/gioi-thieu?da-luu");
+}
+const { about } = await getSettings();
+---
+
+<Admin title="Giới thiệu">
+  <a slot="actions" class="button outline" href="/gioi-thieu?xem-truoc" target="_blank">Xem trang</a>
+  <form method="post" class="box" data-guard>
+    <label class="field">Tiêu đề<input name="title" value={about.title} required /></label>
+    <label class="field">Mô tả ngắn<textarea name="excerpt" rows="2">{about.excerpt}</textarea></label>
+    <ImageField name="cover" value={about.cover} label="Ảnh đầu trang" />
+    <Editor name="body" value={about.body} label="Nội dung" />
+    <label class="field">Tiêu đề trên Google<input name="meta_title" value={about.meta_title} data-count="60" /></label>
+    <label class="field">Mô tả trên Google<textarea name="meta_description" rows="2" data-count="155">{about.meta_description}</textarea></label>
+    <button class="button">Lưu thay đổi</button>
+  </form>
+</Admin>

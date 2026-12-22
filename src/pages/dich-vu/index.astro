@@ -1,0 +1,20 @@
+---
+import CallToAction from "../../components/CallToAction.astro";
+import PageHead from "../../components/PageHead.astro";
+import ServiceCard from "../../components/ServiceCard.astro";
+import Site from "../../layouts/Site.astro";
+import { visibleEntries } from "../../lib/entries";
+const services = await visibleEntries("service");
+const text = "Dịch vụ vệ sinh công nghiệp cho văn phòng, tòa nhà, nhà xưởng, trường học và bệnh viện.";
+---
+
+<Site title="Dịch vụ" description={text}>
+  <PageHead title="Dịch vụ" text={text} />
+  <section class="section">
+    <div class="wrap grid">
+      {services.map((entry) => <ServiceCard entry={entry} heading="h2" />)}
+      {services.length === 0 && <p class="empty">Danh sách dịch vụ đang được cập nhật.</p>}
+    </div>
+  </section>
+  <CallToAction />
+</Site>

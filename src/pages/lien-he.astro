@@ -1,0 +1,34 @@
+---
+import ContactForm from "../components/ContactForm.astro";
+import Icon from "../components/Icon.astro";
+import PageHead from "../components/PageHead.astro";
+import Site from "../layouts/Site.astro";
+import { serviceLinks } from "../lib/entries";
+import { getSettings } from "../lib/settings";
+import { telUrl } from "../lib/text";
+const [{ company }, services] = await Promise.all([getSettings(), serviceLinks()]);
+const place = company.map || company.address;
+const text = "Gửi yêu cầu hoặc gọi trực tiếp để được tư vấn và báo giá.";
+---
+
+<Site title="Liên hệ" description={text}>
+  <PageHead title="Liên hệ" text={text} />
+  <section class="section">
+    <div class="wrap contact-grid">
+      <div>
+        <h2>{company.legal_name || company.name}</h2>
+        <ul class="contact-cards">
+          {company.address && <li><span class="round-icon"><Icon name="map-pin" size={22} /></span><div><strong>Địa chỉ</strong>{company.address}</div></li>}
+          {company.phone && <li><span class="round-icon"><Icon name="phone" size={22} /></span><div><strong>Điện thoại</strong><a href={telUrl(company.phone)}>{company.phone}</a>{company.phone2 && <><br /><a href={telUrl(company.phone2)}>{company.phone2}</a></>}</div></li>}
+          {company.email && <li><span class="round-icon"><Icon name="mail" size={22} /></span><div><strong>Email</strong><a href={`mailto:${company.email}`}>{company.email}</a></div></li>}
+          {company.hours && <li><span class="round-icon"><Icon name="clock" size={22} /></span><div><strong>Giờ làm việc</strong>{company.hours}</div></li>}
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>Gửi yêu cầu</h2>
+        <ContactForm services={services} />
+      </div>
+    </div>
+  </section>
+  {place && <iframe class="map" title="Bản đồ" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src={`https://www.google.com/maps?q=${encodeURIComponent(place)}&hl=vi&z=16&output=embed`}></iframe>}
+</Site>
