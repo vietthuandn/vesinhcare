@@ -53,6 +53,10 @@ export function cleanHtml(html: string): string {
   });
 }
 
+/** The words of a piece of HTML, on one line. */
+export const plainText = (html: string) =>
+  sanitizeHtml(html, { allowedTags: [], allowedAttributes: {} }).replace(/\s+/g, " ").trim();
+
 /** Returns the link if it is safe to put in an href or src, else an empty string. */
 export function safeUrl(url: string | undefined): string {
   const value = (url ?? "").trim();

@@ -30,7 +30,12 @@ const pageLink = (number: number) => (number === 1 ? Astro.url.pathname : `?tran
         <nav class="pager" aria-label="Phân trang">
           {Array.from({ length: pages }, (_, i) => i + 1)
             .filter((number) => number === 1 || number === pages || Math.abs(number - page) <= 2)
-            .map((number) => <a href={pageLink(number)} aria-current={number === page ? "page" : undefined}>{number}</a>)}
+            .map((number, i, shown) => (
+              <>
+                {i > 0 && number - shown[i - 1] > 1 && <span>…</span>}
+                <a href={pageLink(number)} aria-current={number === page ? "page" : undefined}>{number}</a>
+              </>
+            ))}
         </nav>
       )}
     </div>
