@@ -9,7 +9,7 @@ const { about } = await getSettings();
 ---
 
 <Site title={about.meta_title || about.title} description={about.meta_description || about.excerpt} image={about.cover}>
-  <PageHead title={about.title} text={about.excerpt} />
+  <PageHead title={about.title} />
   <section class="section">
     <div class="wrap narrow">
       {safeUrl(about.cover) && <div class="article-cover"><Picture src={about.cover} alt={about.title} sizes="(max-width: 900px) 100vw, 800px" eager /></div>}

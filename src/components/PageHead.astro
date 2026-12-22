@@ -2,11 +2,10 @@
 import { scriptJson } from "../lib/text";
 interface Props {
   title: string;
-  text?: string;
   /** Pages between the home page and this one. */
   trail?: { label: string; href: string }[];
 }
-const { title, text, trail = [] } = Astro.props;
+const { title, trail = [] } = Astro.props;
 const origin = process.env.URL ?? Astro.url.origin;
 const crumbs = [{ label: "Trang chủ", href: "/" }, ...trail];
 const data = {
@@ -26,7 +25,6 @@ const data = {
       <span aria-current="page">{title}</span>
     </nav>
     <h1>{title}</h1>
-    {text && <p>{text}</p>}
   </div>
 </header>
 <script type="application/ld+json" is:inline set:html={scriptJson(data)} />
