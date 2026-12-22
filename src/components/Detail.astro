@@ -8,7 +8,7 @@ import PageHead from "./PageHead.astro";
 import Picture from "./Picture.astro";
 import { entryUrl, relatedEntries, serviceLinks, TYPES, type Entry } from "../lib/entries";
 import { getSettings } from "../lib/settings";
-import { formatDate, safeUrl, srcset, telUrl } from "../lib/text";
+import { formatDate, plainText, safeUrl, srcset, telUrl } from "../lib/text";
 
 /** The page of one post, service, product, project or job. */
 const { entry } = Astro.props as { entry: Entry };
@@ -47,6 +47,8 @@ const facts = [
     .map((field) => ({ label: field.label, value: extra[field.name] || (field.name === "salary" ? "Thỏa thuận" : "") })),
   { label: "Hạn nộp hồ sơ", value: entry.expires_on ? entry.expires_on.split("-").reverse().join("/") : "" },
 ].filter((fact) => fact.value && type !== "post");
+// Many posts open with the same words as their excerpt, which then should not be shown twice.
+const repeatsExcerpt = plainText(entry.body).startsWith(plainText(entry.excerpt).replace(/…$/, ""));
 const withForm = type === "service" || type === "job";
 ---
 
@@ -92,7 +94,7 @@ const withForm = type === "service" || type === "job";
         {(type === "service" || ((type === "post" || type === "job") && entry.cover)) && (
           <div class="article-cover"><Picture src={entry.cover} alt={entry.title} icon={extra.icon} sizes="(max-width: 900px) 100vw, 800px" eager /></div>
         )}
-        {(type === "post" || type === "job") && entry.excerpt && <p class="lead">{entry.excerpt}</p>}
+        {(type === "post" || type === "job") && entry.excerpt && !repeatsExcerpt && <p class="lead">{entry.excerpt}</p>}
         {type === "product" && entry.body && <h2 class="detail-title">Thông tin chi tiết</h2>}
         <div class="rich" set:html={entry.body} />
         {type === "service" && entry.gallery.length > 0 && (
