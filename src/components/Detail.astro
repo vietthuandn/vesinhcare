@@ -54,7 +54,7 @@ const withForm = type === "service" || type === "job";
 
 <Site title={entry.meta_title || entry.title} description={description} image={entry.cover} schema={{ "@context": "https://schema.org", ...schemas[type] }} noindex={entry.status === "draft"}>
   {entry.status === "draft" && <p class="draft-note">Bản nháp, khách chưa xem được.</p>}
-  <PageHead title={entry.title} text={type === "service" ? entry.excerpt : undefined} trail={[{ label: type === "post" ? "Tin tức" : info.label, href: `/${info.path}` }]} />
+  <PageHead title={entry.title} trail={[{ label: type === "post" ? "Tin tức" : info.label, href: `/${info.path}` }]} />
 
   {(type === "product" || type === "project") && (
     <section class="section showcase">
