@@ -304,7 +304,8 @@ aside .contact-form .fields { grid-template-columns: 1fr; gap: 12px; }
 .subscribe button { padding: 10px 16px; border: 0; border-radius: 0 8px 8px 0; background: var(--green); color: #fff; font-weight: 600; cursor: pointer; }
 .subscribe .form-status { color: #fff; }
 .footer-end { display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between; padding-block: 18px; border-top: 1px solid rgb(255 255 255 / .14); font-size: 14px; }
-.quick-contact { position: fixed; right: 18px; bottom: 18px; z-index: 15; display: grid; gap: 10px; }
+/* Clear of the "Powered by Netlify" badge in the corner, which the Free plan always shows. */
+.quick-contact { position: fixed; right: 18px; bottom: 84px; z-index: 15; display: grid; gap: 10px; }
 .quick-contact a { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: #0068ff; color: #fff; font-size: 14px; text-decoration: none; box-shadow: 0 4px 14px rgb(10 46 77 / .3); }
 .quick-contact .call { background: var(--green); }
 
