@@ -1,0 +1,33 @@
+// Applies the files in netlify/database/migrations that the database does not have yet. Runs in the Vercel build;
+// Netlify applies the same files by itself.
+import { readdir, readFile } from "node:fs/promises";
+import pg from "pg";
+
+const folder = new URL("../netlify/database/migrations/", import.meta.url);
+const connectionString = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
+
+if (process.env.VERCEL && process.env.VERCEL_ENV !== "production") {
+  console.log("Not a production build: database left unchanged.");
+} else if (!connectionString) {
+  console.warn("No DATABASE_URL: connect a database to the project, then deploy again.");
+} else {
+  const client = new pg.Client({ connectionString });
+  await client.connect();
+  try {
+    // One build at a time; the lock is released when the transaction ends.
+    await client.query("BEGIN");
+    await client.query("SELECT pg_advisory_xact_lock(727001)");
+    await client.query("CREATE TABLE IF NOT EXISTS applied_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+    const { rows } = await client.query("SELECT name FROM applied_migrations");
+    const applied = new Set(rows.map((row) => row.name));
+    for (const name of (await readdir(folder)).filter((file) => file.endsWith(".sql")).sort()) {
+      if (applied.has(name)) continue;
+      await client.query(await readFile(new URL(name, folder), "utf8"));
+      await client.query("INSERT INTO applied_migrations (name) VALUES ($1)", [name]);
+      console.log(`Applied ${name}`);
+    }
+    await client.query("COMMIT");
+  } finally {
+    await client.end();
+  }
+}

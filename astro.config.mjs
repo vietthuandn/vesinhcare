@@ -1,9 +1,10 @@
 import { defineConfig } from "astro/config";
 import netlify from "@astrojs/netlify";
+import vercel from "@astrojs/vercel";
 
 export default defineConfig({
   output: "server",
-  adapter: netlify({ imageCDN: false }),
+  adapter: process.env.VERCEL ? vercel() : netlify({ imageCDN: false }),
   // Login sessions live in the database (src/lib/auth.ts), not in Astro sessions.
   session: false,
   trailingSlash: "ignore",

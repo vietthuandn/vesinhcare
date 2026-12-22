@@ -10,6 +10,7 @@ export const GET: APIRoute = async ({ params }) => {
     headers: {
       "Content-Type": "image/webp",
       "Cache-Control": "public, max-age=31536000, immutable",
+      "Vercel-CDN-Cache-Control": "public, max-age=31536000, immutable",
       "Netlify-CDN-Cache-Control": "public, durable, max-age=31536000, immutable",
     },
   });

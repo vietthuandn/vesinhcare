@@ -9,6 +9,7 @@ import Icon from "../components/Icon.astro";
 import { serviceLinks } from "../lib/entries";
 import { getSettings } from "../lib/settings";
 import { safeUrl, scriptJson, telUrl } from "../lib/text";
+import { siteOrigin } from "../lib/origin";
 
 interface Props {
   title?: string;
@@ -21,7 +22,7 @@ interface Props {
 const { title, description, image, schema, noindex = false } = Astro.props;
 const [{ company }, services] = await Promise.all([getSettings(), serviceLinks()]);
 
-const origin = process.env.URL ?? Astro.url.origin;
+const origin = siteOrigin(Astro.url);
 const path = Astro.url.pathname.replace(/(.)\/+$/, "$1");
 const page = Astro.url.searchParams.get("trang");
 const canonical = origin + path + (page && Number(page) > 1 ? `?trang=${Number(page)}` : "");

@@ -1,17 +1,24 @@
 import { getConnectionString, getDatabase } from "@netlify/database";
+import { attachDatabasePool } from "@vercel/functions";
+import pg from "pg";
 
-interface Pool {
-  query(text: string, params: unknown[]): Promise<{ rows: unknown[] }>;
-  on(event: "error", listener: (error: Error) => void): unknown;
+type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => Promise<T[]>;
+
+let current: { url: string; pool: pg.Pool } | undefined;
+
+/** On Vercel the connected database is in DATABASE_URL. */
+function vercelPool(connectionString: string): pg.Pool {
+  const pool = new pg.Pool({ connectionString, max: 5 });
+  attachDatabasePool(pool);
+  return pool;
 }
 
-let current: { url: string; pool: Pool } | undefined;
-
-/** getDatabase() opens a new pool on every call, so one is kept until Netlify hands out another connection string. */
-function getPool(): Pool {
-  const url = getConnectionString();
+/** getDatabase() opens a new pool on every call, so one is kept until the host hands out another connection string. */
+function getPool(): pg.Pool {
+  const url = process.env.VERCEL ? process.env.DATABASE_URL : getConnectionString();
+  if (!url) throw new Error("No database is connected: DATABASE_URL is missing.");
   if (current?.url !== url) {
-    const pool = getDatabase().pool as Pool;
+    const pool = process.env.VERCEL ? vercelPool(url) : (getDatabase().pool as pg.Pool);
     // The database closes idle connections. Without a listener that would crash the function.
     pool.on("error", (error) => console.warn("Idle database connection closed:", error.message));
     current = { url, pool };
@@ -22,6 +29,21 @@ function getPool(): Pool {
 /** Runs one parameterised query and returns its rows. */
 export async function query<T = Record<string, unknown>>(text: string, params: unknown[] = []): Promise<T[]> {
   return (await getPool().query(text, params)).rows as T[];
+}
+
+/** Runs several queries that must all succeed or all be undone. */
+export async function transaction(work: (query: Query) => Promise<void>): Promise<void> {
+  const client = await getPool().connect();
+  try {
+    await client.query("BEGIN");
+    await work(async <T,>(text: string, params: unknown[] = []) => (await client.query(text, params)).rows as T[]);
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+  }
 }
 
 /** Counts a hit for `key` and reports whether it is still within `limit` per window. */

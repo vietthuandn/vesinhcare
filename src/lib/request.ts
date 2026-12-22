@@ -6,7 +6,7 @@ export const json = (status: number, message: string) => Response.json({ message
 
 /** Limits how often one address can call a public form. The address itself is not stored. */
 export function allowRequest(context: APIContext, action: string, limit: number, windowSeconds: number): Promise<boolean> {
-  const ip = context.locals.netlify?.context.ip ?? "local";
+  const ip = context.clientAddress;
   return withinLimit(`${action}:${sha256(ip).slice(0, 24)}`, limit, windowSeconds);
 }
 

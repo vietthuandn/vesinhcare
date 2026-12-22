@@ -1,5 +1,6 @@
 ---
 import { scriptJson } from "../lib/text";
+import { siteOrigin } from "../lib/origin";
 interface Props {
   title: string;
   text?: string;
@@ -7,7 +8,7 @@ interface Props {
   trail?: { label: string; href: string }[];
 }
 const { title, text, trail = [] } = Astro.props;
-const origin = process.env.URL ?? Astro.url.origin;
+const origin = siteOrigin(Astro.url);
 const crumbs = [{ label: "Trang chủ", href: "/" }, ...trail];
 const data = {
   "@context": "https://schema.org",

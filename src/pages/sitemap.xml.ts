@@ -1,10 +1,11 @@
 import type { APIRoute } from "astro";
 import { entryUrl, sitemapEntries } from "../lib/entries";
+import { siteOrigin } from "../lib/origin";
 
 const PAGES = ["/", "/dich-vu", "/san-pham", "/cong-trinh", "/tuyen-dung", "/tin-tuc", "/gioi-thieu", "/lien-he"];
 
 export const GET: APIRoute = async ({ url }) => {
-  const origin = process.env.URL ?? url.origin;
+  const origin = siteOrigin(url);
   const entries = await sitemapEntries();
   const urls = [
     ...PAGES.map((path) => `<url><loc>${origin}${path}</loc></url>`),

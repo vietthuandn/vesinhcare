@@ -9,13 +9,14 @@ import Picture from "./Picture.astro";
 import { entryUrl, relatedEntries, serviceLinks, TYPES, type Entry } from "../lib/entries";
 import { getSettings } from "../lib/settings";
 import { formatDate, plainText, safeUrl, srcset, telUrl } from "../lib/text";
+import { siteOrigin } from "../lib/origin";
 
 /** The page of one post, service, product, project or job. */
 const { entry } = Astro.props as { entry: Entry };
 const { type, extra } = entry;
 const info = TYPES[type];
 const [{ company }, services, related] = await Promise.all([getSettings(), serviceLinks(), relatedEntries(entry, type === "product" ? 4 : 3)]);
-const origin = process.env.URL ?? Astro.url.origin;
+const origin = siteOrigin(Astro.url);
 const url = origin + entryUrl(entry);
 const absolute = (path: string) => (safeUrl(path) ? new URL(path, origin).href : undefined);
 const images = [entry.cover, ...entry.gallery.map((item) => item.image)].filter(safeUrl);

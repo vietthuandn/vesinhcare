@@ -9,7 +9,7 @@ import { cleanHtml } from "../../lib/text";
 if (Astro.request.method === "POST") {
   const about = settingsFromForm("about", await Astro.request.formData());
   await saveSettings("about", { ...about, title: about.title || "Giới thiệu", body: cleanHtml(about.body) });
-  await refreshPublicPages(Astro.locals.netlify?.context.deploy?.context);
+  await refreshPublicPages(Astro.locals);
   return Astro.redirect("/admin/gioi-thieu?da-luu");
 }
 const { about } = await getSettings();

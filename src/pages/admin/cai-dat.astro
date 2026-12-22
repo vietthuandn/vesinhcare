@@ -15,7 +15,7 @@ if (Astro.request.method === "POST") {
     else if (!(await changePassword(Astro.locals.user!.id, String(form.get("current") ?? ""), next, Astro.cookies))) error = "Mật khẩu hiện tại chưa đúng.";
   } else {
     await saveSettings("company", settingsFromForm("company", form));
-    await refreshPublicPages(Astro.locals.netlify?.context.deploy?.context);
+    await refreshPublicPages(Astro.locals);
   }
   if (!error) return Astro.redirect("/admin/cai-dat?da-luu");
 }
@@ -50,4 +50,14 @@ const contact = [
     </div>
     <button class="button">Đổi mật khẩu</button>
   </form>
+  <section class="box" data-backup>
+    <h2>Sao lưu dữ liệu</h2>
+    <p class="muted">Một tệp chứa toàn bộ bài viết, hình ảnh, cài đặt và khách liên hệ. Tệp có thông tin khách hàng, hãy giữ riêng.</p>
+    <button type="button" class="button outline" data-download>Tải bản sao lưu</button>
+    <label class="field">Đưa dữ liệu từ tệp sao lưu vào trang này<input type="file" accept=".json,application/json" /></label>
+    <p role="status"></p>
+  </section>
+  <script>
+    import "../../scripts/backup";
+  </script>
 </Admin>
