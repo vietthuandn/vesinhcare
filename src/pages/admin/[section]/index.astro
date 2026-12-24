@@ -17,7 +17,10 @@ const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Mi
 ---
 
 <Admin title={info.label}>
-  <a slot="actions" class="button" href={`${base}/moi`}><Icon name="plus" size={18} />Thêm {info.singular}</a>
+  <div slot="actions" class="buttons">
+    {type === "post" && Astro.locals.user!.master && <a class="button outline" href={`${base}/hang-loat`}><Icon name="upload" size={18} />Bulk update</a>}
+    <a class="button" href={`${base}/moi`}><Icon name="plus" size={18} />Thêm {info.singular}</a>
+  </div>
   <form class="search" role="search">
     <input name="tim" type="search" value={search} placeholder={`Tìm ${info.singular}`} aria-label={`Tìm ${info.singular}`} />
     <button class="button small outline"><Icon name="search" size={16} />Tìm</button>

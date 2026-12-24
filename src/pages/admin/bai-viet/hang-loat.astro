@@ -1,0 +1,44 @@
+---
+import Icon from "../../../components/Icon.astro";
+import Admin from "../../../layouts/Admin.astro";
+import { buildPrompt, REQUEST_MARK } from "../../../lib/bulk";
+
+if (!Astro.locals.user?.master) return Astro.redirect("/admin/bai-viet");
+const prompt = await buildPrompt();
+---
+
+<Admin title="Bulk update bài viết">
+  <div class="bulk" data-bulk data-mark={REQUEST_MARK}>
+    <section class="box">
+      <h2><span class="step">1</span>Copy prompt để nhờ AI viết bài</h2>
+      <p>Ghi yêu cầu, bấm copy rồi dán vào ChatGPT, Claude hoặc Gemini. Nên bật tìm kiếm web để AI tìm được ảnh thật.</p>
+      <label class="field">Yêu cầu của bạn<textarea data-request rows="4" placeholder="Ví dụ: Viết 3 bài về vệ sinh nhà xưởng thực phẩm ở Bình Dương, hướng tới quản lý nhà máy."></textarea></label>
+      <div class="buttons"><button type="button" class="button" data-copy><Icon name="file-text" size={18} />Copy prompt</button><span role="status" data-copied></span></div>
+      <details><summary>Xem prompt</summary><textarea class="prompt" data-prompt rows="18" readonly aria-label="Prompt">{prompt}</textarea></details>
+    </section>
+
+    <section class="box">
+      <h2><span class="step">2</span>Tải file AI trả về</h2>
+      <label class="drop"><input type="file" accept=".json,.txt,application/json" multiple data-file />Bấm để chọn file JSON, hoặc kéo file vào đây</label>
+      <details><summary>AI chỉ in ra chữ, không có file?</summary>
+        <label class="field">Dán toàn bộ phần JSON vào đây<textarea class="prompt" rows="6" data-paste></textarea></label>
+        <button type="button" class="button small outline" data-read>Đọc nội dung đã dán</button>
+      </details>
+      <p class="bulk-status" role="status" data-status></p>
+    </section>
+
+    <section class="box" data-review hidden>
+      <h2><span class="step">3</span>Xem lại và đăng</h2>
+      <p>Bài chỉ được lưu khi bạn bấm nút đăng ở cuối. Ảnh lỗi sẽ được bỏ khỏi bài nếu bạn không đổi ảnh khác.</p>
+      <div data-items></div>
+      <div class="buttons">
+        <label class="field">Đăng dưới dạng <select data-publish-as><option value="published">Hiện trên web ngay</option><option value="draft">Bản nháp</option></select></label>
+        <button type="button" class="button" data-publish></button>
+      </div>
+      <p class="bulk-status" role="status" data-progress></p>
+    </section>
+  </div>
+</Admin>
+<script>
+  import "../../../scripts/bulk";
+</script>
