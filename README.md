@@ -28,6 +28,8 @@ Nội dung trang web được sửa ở `/admin`, không sửa trong mã nguồn
 
 Lần đăng nhập đầu tiên tạo tài khoản `admin` với mật khẩu trong biến `ADMIN_PASSWORD` đặt trên Netlify. Sau đó mật khẩu được đổi tại `/admin/cai-dat` và biến này không còn tác dụng. Không ghi mật khẩu vào mã nguồn, vì kho mã này công khai.
 
+Tài khoản quản lý chính `madmin` được tạo theo cách tương tự từ biến `MASTER_PASSWORD`. Tài khoản này có thêm nút “Bulk update” ở mục Bài viết: copy prompt cho AI, tải file JSON lên, xem lại rồi đăng nhiều bài cùng lúc (`src/lib/bulk.ts`). Ảnh trong file được máy chủ tải về (`src/lib/remote-image.ts`) và lưu lại trên web.
+
 ## Deploy
 
 Netlify tự build và deploy mỗi khi nhánh `main` thay đổi. Cấu hình nằm trong `netlify.toml`.
