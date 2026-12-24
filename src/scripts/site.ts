@@ -88,12 +88,12 @@ if (facebookPage) {
     observer.disconnect();
     const width = Math.min(500, Math.floor(facebookPage.clientWidth));
     const frame = document.createElement("iframe");
-    frame.src = `https://www.facebook.com/plugins/page.php?${new URLSearchParams({ href: facebookPage.dataset.facebookPage!, tabs: "timeline", width: String(width), height: "370", small_header: "false", hide_cover: "false", adapt_container_width: "true" })}`;
+    frame.src = `https://www.facebook.com/plugins/page.php?${new URLSearchParams({ href: facebookPage.dataset.facebookPage!, tabs: "timeline", width: String(width), height: "420", small_header: "false", hide_cover: "false", adapt_container_width: "true" })}`;
     frame.width = String(width);
-    frame.height = "370";
+    frame.height = "420";
     frame.title = "Trang Facebook";
     frame.allow = "encrypted-media; web-share";
-    facebookPage.append(frame);
+    facebookPage.replaceChildren(frame);
   }, { rootMargin: "400px" });
   observer.observe(facebookPage);
 }
