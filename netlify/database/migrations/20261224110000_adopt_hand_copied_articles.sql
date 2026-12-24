@@ -1,10 +1,11 @@
 -- Some of the new articles were copied by hand from the preview of PR 11 into the live admin before that PR was merged.
 -- The hand-made copy is the one to keep. The insert before this skips a copy with the same slug; a copy with the same
--- title under another slug is handled here: the inserted article goes and its address leads to the copy.
+-- title (ignoring case and spaces, draft or published) under another slug is handled here: the inserted article goes and its address leads to the copy.
 WITH doubled AS (
   SELECT DISTINCT ON (new.id) new.id, new.slug, copy.slug AS kept
-  FROM entries new JOIN entries copy ON copy.type = 'post' AND copy.title = new.title AND copy.id < new.id
-  WHERE new.type = 'post' AND copy.status = 'published' AND new.slug IN (
+  FROM entries new JOIN entries copy ON copy.type = 'post' AND LOWER(REGEXP_REPLACE(TRIM(copy.title), '\s+', ' ', 'g')) = LOWER(REGEXP_REPLACE(TRIM(new.title), '\s+', ' ', 'g'))
+    AND copy.id < new.id
+  WHERE new.type = 'post' AND new.slug IN (
     'cac-cong-ty-ve-sinh-cong-nghiep-uy-tin-o-sai-gon',
     've-sinh-cong-nghiep-sai-gon-truoc-tet-2027',
     'hop-dong-ve-sinh-cong-nghiep-dieu-khoan-va-nghiem-thu',
