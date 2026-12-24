@@ -302,7 +302,7 @@ aside .contact-form .fields { grid-template-columns: 1fr; gap: 12px; }
 
 /* Footer */
 .site-footer { background: var(--teal); color: #fff; font-size: 15px; }
-.footer-grid { display: grid; grid-template-columns: 1.5fr .6fr 1.1fr 1.2fr; gap: 40px; padding-block: 56px 40px; }
+.footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.1fr; gap: 40px; padding-block: 56px 40px; }
 .site-footer h2 { margin-bottom: 14px; color: var(--yellow); }
 .site-footer h2:not(.condensed) { font-size: 18px; }
 .site-footer li { padding: 4px 0; }
