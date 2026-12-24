@@ -22,7 +22,7 @@ const pageLink = (number: number) => (number === 1 ? Astro.url.pathname : `?tran
 ---
 
 <Site title={page > 1 ? `${title}, trang ${page}` : title} description={text}>
-  <PageHead title={title} text={text} />
+  <PageHead title={title} />
   <section class="section">
     <div class="wrap">
       {entries.length > 0 ? <div class:list={["grid", { four: type === "product" }]}>{entries.map((entry) => <EntryCard entry={entry} heading="h2" />)}</div> : <p class="empty">{empty}</p>}

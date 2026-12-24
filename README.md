@@ -28,6 +28,8 @@ Nội dung trang web được sửa ở `/admin`, không sửa trong mã nguồn
 
 Lần đăng nhập đầu tiên tạo tài khoản `admin` với mật khẩu trong biến `ADMIN_PASSWORD` đặt trên Netlify hoặc Vercel. Sau đó mật khẩu được đổi tại `/admin/cai-dat` và biến này không còn tác dụng. Không ghi mật khẩu vào mã nguồn, vì kho mã này công khai.
 
+Tài khoản quản lý chính `madmin` được tạo theo cách tương tự từ biến `MASTER_PASSWORD`. Tài khoản này có thêm nút “Bulk update” ở mục Bài viết: copy prompt cho AI, tải file JSON lên, xem lại rồi đăng nhiều bài cùng lúc (`src/lib/bulk.ts`). Ảnh trong file được máy chủ tải về (`src/lib/remote-image.ts`) và lưu lại trên web.
+
 ## Deploy
 
 Netlify và Vercel tự build và deploy mỗi khi nhánh `main` thay đổi. Cấu hình nằm trong `netlify.toml` và `vercel.json`.
@@ -37,6 +39,8 @@ Netlify và Vercel tự build và deploy mỗi khi nhánh `main` thay đổi. C�
 1. Import kho mã này vào Vercel và đặt biến `ADMIN_PASSWORD`.
 2. Trong mục Storage của dự án, tạo và kết nối một database Neon (vùng Singapore) và một kho Blob loại Public.
 3. Deploy lại. Bước build tạo bảng và nội dung ban đầu.
-4. Ở trang cũ vào `/admin/cai-dat`, tải bản sao lưu. Ở trang mới cũng vào `/admin/cai-dat`, đưa tệp đó vào. Tài khoản quản trị không nằm trong tệp.
+4. Để chép dữ liệu từ Netlify trong lúc build, đặt thêm ba biến tạm trên Vercel rồi deploy lại: `NETLIFY_SOURCE_DATABASE_URL` (connection string của database production trên Netlify), `NETLIFY_SOURCE_SITE_ID` và `NETLIFY_SOURCE_TOKEN` (personal access token, để chép ảnh). `scripts/import-from-netlify.mjs` chỉ đọc từ Netlify và chỉ chạy một lần. Netlify phải đang còn credit, vì hết credit thì database bị khóa. Xong thì xóa ba biến và token đó.
+
+Trang nào đã có phần “Sao lưu dữ liệu” trong `/admin/cai-dat` cũng chuyển được bằng tệp sao lưu. Tài khoản quản trị không nằm trong tệp.
 
 Function trên Netlify không cho phép `require()` một ES module. Khi thêm thư viện có dùng cách này, hãy thêm nó và mọi gói nó cần vào `noExternal` trong `astro.config.mjs`, nếu không trang sẽ báo lỗi 500 dù chạy trên máy vẫn bình thường.

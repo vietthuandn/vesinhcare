@@ -22,7 +22,7 @@ if (Astro.request.method === "POST") {
 const { company } = await getSettings();
 const contact = [
   ["name", "Tên hiển thị"], ["legal_name", "Tên công ty đầy đủ"], ["slogan", "Câu giới thiệu cuối trang"], ["tax_code", "Mã số thuế"],
-  ["phone", "Số điện thoại chính"], ["phone2", "Số điện thoại phụ"], ["zalo", "Zalo (số hoặc link)"], ["email", "Email"],
+  ["phone", "Số điện thoại chính"], ["phone_name", "Người nghe số chính"], ["phone2", "Số điện thoại phụ"], ["phone2_name", "Người nghe số phụ"], ["zalo", "Zalo (số hoặc link)"], ["email", "Email"],
   ["address", "Địa chỉ"], ["map", "Vị trí trên bản đồ (để trống sẽ dùng địa chỉ)"], ["hours", "Giờ làm việc"], ["facebook", "Link Facebook"], ["youtube", "Link YouTube"],
 ] as const;
 ---

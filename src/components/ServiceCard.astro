@@ -14,5 +14,5 @@ const icon = entry.extra.icon || "sparkles";
     <p>{entry.excerpt}</p>
     <span class="more">Xem chi tiết <Icon name="arrow-right" size={16} /></span>
   </div>
-  <div class="service-image"><Picture src={entry.cover} alt={entry.title} icon={icon} sizes="240px" /></div>
+  <div class="service-image"><Picture src={entry.cover} alt={entry.title} icon={icon} sizes="(max-width: 620px) 50vw, 280px" /></div>
 </article>
