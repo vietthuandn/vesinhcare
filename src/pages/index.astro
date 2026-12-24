@@ -97,10 +97,18 @@ const faqSchema = home.faqs.length > 0 ? {
   )}
 
   {home.steps.length > 0 && (
-    <section class="section">
+    <section class="process">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title">Quy trình làm việc</h2></div>
-        <ol class="steps">{home.steps.map((step, i) => <li><span class="step-number">{i + 1}</span><div><h3>{step.title}</h3><p>{step.text}</p></div></li>)}</ol>
+        <h2 class="condensed">{home.steps_title || "Quy trình làm việc"}</h2>
+        {home.steps_text && <p>{home.steps_text}</p>}
+        <ol class="steps" tabindex="0" aria-label="Các bước">
+          {home.steps.map((step) => (
+            <li>
+              <span class="step-tile">{safeUrl(step.image) ? <img src={step.image} srcset={srcset(step.image)} sizes="280px" alt="" width="290" height="225" loading="lazy" /> : <Icon name="badge-check" size={72} />}</span>
+              <h3>{step.title}</h3>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   )}

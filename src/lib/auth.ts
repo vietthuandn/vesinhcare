@@ -19,22 +19,27 @@ async function passwordMatches(password: string, stored: string): Promise<boolea
   return timingSafeEqual(hash, await scrypt(password, salt, 64));
 }
 
+/** This account also gets the tools marked as master-only. Every other account is a normal admin. */
+const MASTER = "madmin";
+
 /**
- * Creates the first account, "admin", from the ADMIN_PASSWORD variable set in Netlify.
- * Once an account exists the variable is ignored: the password is changed in the admin.
+ * Creates each account the first time its password variable is found in Netlify.
+ * Once an account exists its variable is ignored: the password is changed in the admin.
  */
-async function createFirstAccount() {
-  const password = process.env.ADMIN_PASSWORD;
-  if (!password) return;
-  const existing = await query("SELECT 1 FROM users LIMIT 1");
-  if (existing.length > 0) return;
-  await query("INSERT INTO users (username, password_hash) VALUES ('admin', $1) ON CONFLICT DO NOTHING", [
-    await hashPassword(password),
-  ]);
+async function createMissingAccounts() {
+  const accounts = [["admin", process.env.ADMIN_PASSWORD], [MASTER, process.env.MASTER_PASSWORD]] as const;
+  const existing = (await query<{ username: string }>("SELECT username FROM users")).map((user) => user.username);
+  for (const [username, password] of accounts) {
+    if (!password || existing.includes(username)) continue;
+    await query("INSERT INTO users (username, password_hash) VALUES ($1, $2) ON CONFLICT DO NOTHING", [
+      username,
+      await hashPassword(password),
+    ]);
+  }
 }
 
 export async function checkLogin(username: string, password: string): Promise<number | null> {
-  await createFirstAccount();
+  await createMissingAccounts();
   const [user] = await query<{ id: number; password_hash: string }>(
     "SELECT id, password_hash FROM users WHERE username = $1",
     [username],
@@ -66,7 +71,7 @@ export async function sessionUser(cookies: AstroCookies) {
      WHERE sessions.token_hash = $1 AND sessions.expires_at > NOW()`,
     [sha256(token)],
   );
-  return user;
+  return user && { ...user, master: user.username === MASTER };
 }
 
 export async function endSession(cookies: AstroCookies) {

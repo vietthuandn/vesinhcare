@@ -31,6 +31,12 @@ const summary = (description || company.seo_description).slice(0, 300);
 const logo = safeUrl(company.logo) || "/logo.svg";
 const shareImage = new URL(safeUrl(image) || logo, origin).href;
 const zalo = company.zalo && (safeUrl(company.zalo) || `https://zalo.me/${company.zalo.replace(/\D/g, "")}`);
+const facebook = safeUrl(company.facebook);
+const youtube = safeUrl(company.youtube);
+const phones = [
+  { number: company.phone, name: company.phone_name },
+  { number: company.phone2, name: company.phone2_name },
+].filter((phone) => phone.number);
 
 const menu = [
   { label: "Trang chủ", href: "/" },
@@ -56,7 +62,7 @@ const business = {
   telephone: company.phone || undefined,
   email: company.email || undefined,
   address: company.address ? { "@type": "PostalAddress", streetAddress: company.address, addressCountry: "VN" } : undefined,
-  sameAs: [company.facebook, company.youtube].map(safeUrl).filter(Boolean),
+  sameAs: [facebook, youtube].filter(Boolean),
 };
 ---
 
@@ -117,8 +123,25 @@ const business = {
     <footer class="site-footer">
       <div class="wrap footer-grid">
         <div>
-          <a class="footer-logo" href="/"><img src={logo} alt={company.name} width="92" height="66" loading="lazy" /></a>
-          {company.slogan && <p>{company.slogan}</p>}
+          <h2 class="condensed">{company.legal_name || company.name}</h2>
+          <ul class="footer-contact">
+            {company.address && <li><strong>Địa chỉ:</strong> {company.address}</li>}
+            {phones.length > 0 && (
+              <li>
+                <strong>Điện thoại:</strong>{" "}
+                {phones.map(({ number, name }, i) => <>{i > 0 && " - "}<a href={telUrl(number)}>{number}</a>{name && ` (${name})`}</>)}
+              </li>
+            )}
+            {company.email && <li><strong>Email:</strong> <a href={`mailto:${company.email}`}>{company.email}</a></li>}
+            <li><strong>Website:</strong> <a href="/">{new URL(origin).host}</a></li>
+            {company.hours && <li><strong>Giờ làm việc:</strong> {company.hours}</li>}
+          </ul>
+          <div class="social">
+            <strong>MẠNG XÃ HỘI:</strong>
+            {youtube && <a class="youtube" href={youtube} rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M7 6h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3Zm3 3v6l5-3Z" /></svg></a>}
+            {zalo && <a class="zalo" href={zalo} rel="noopener" aria-label="Zalo">Zalo</a>}
+            {facebook && <a class="facebook" href={facebook} rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M13.6 21v-8h2.7l.5-3.2h-3.2V7.8c0-.9.4-1.7 1.8-1.7h1.5V3.3S15.6 3 14.3 3c-2.7 0-4.3 1.6-4.3 4.5v2.3H7V13h3v8Z" /></svg></a>}
+          </div>
           <form class="subscribe" action="/api/nhan-tin" method="post" data-async-form>
             <label for="subscribe-email">Đăng ký nhận tin</label>
             <div>
@@ -129,31 +152,19 @@ const business = {
             <p class="form-status" role="status"></p>
           </form>
         </div>
-        <nav aria-label="Liên kết">
-          <h2>Liên kết</h2>
-          <ul>{menu.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
-        </nav>
         {services.length > 0 && (
-          <nav aria-label="Dịch vụ">
+          <nav class="footer-services" aria-label="Dịch vụ">
             <h2>Dịch vụ</h2>
             <ul>{services.slice(0, 8).map((service) => <li><a href={`/dich-vu/${service.slug}`}>{service.title}</a></li>)}</ul>
           </nav>
         )}
-        <div>
-          <h2>Liên hệ</h2>
-          <ul class="contact-list">
-            {company.address && <li><Icon name="map-pin" size={18} />{company.address}</li>}
-            {[company.phone, company.phone2].filter(Boolean).map((phone) => <li><Icon name="phone" size={18} /><a href={telUrl(phone)}>{phone}</a></li>)}
-            {company.email && <li><Icon name="mail" size={18} /><a href={`mailto:${company.email}`}>{company.email}</a></li>}
-            {company.hours && <li><Icon name="clock" size={18} />{company.hours}</li>}
-            {safeUrl(company.facebook) && <li><Icon name="external-link" size={18} /><a href={safeUrl(company.facebook)} rel="noopener">Facebook</a></li>}
-            {safeUrl(company.youtube) && <li><Icon name="video" size={18} /><a href={safeUrl(company.youtube)} rel="noopener">YouTube</a></li>}
-          </ul>
-        </div>
+        {facebook && <div class="facebook-page" data-facebook-page={facebook}><a href={facebook} rel="noopener">Xem trang Facebook của {company.name}</a></div>}
       </div>
-      <div class="wrap footer-end">
-        <span>© {new Date().getFullYear()} {company.legal_name || company.name}</span>
-        {company.tax_code && <span>MST: {company.tax_code}</span>}
+      <div class="footer-end">
+        <div class="wrap">
+          <span>© {new Date().getFullYear()} {company.legal_name || company.name}</span>
+          {company.tax_code && <span>MST: {company.tax_code}</span>}
+        </div>
       </div>
     </footer>
 
