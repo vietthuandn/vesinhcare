@@ -7,7 +7,7 @@ import { getSettings, saveSettings, settingsFromForm } from "../../lib/settings"
 
 if (Astro.request.method === "POST") {
   await saveSettings("home", settingsFromForm("home", await Astro.request.formData()));
-  await refreshPublicPages(Astro.locals.netlify?.context.deploy?.context);
+  await refreshPublicPages(Astro.locals);
   return Astro.redirect("/admin/trang-chu?da-luu");
 }
 const { home } = await getSettings();
@@ -45,7 +45,9 @@ const { home } = await getSettings();
     </section>
     <section class="box">
       <h2>Quy trình làm việc</h2>
-      <ListField name="steps" label="Các bước" hint="Đẹp nhất với 4 bước." value={home.steps} addLabel="Thêm bước" columns={[{ name: "title", label: "Tên bước" }, { name: "text", label: "Mô tả", kind: "long" }]} />
+      <label class="field">Tiêu đề<input name="steps_title" value={home.steps_title} /></label>
+      <label class="field">Mô tả<input name="steps_text" value={home.steps_text} /></label>
+      <ListField name="steps" label="Các bước" hint="Trên điện thoại hiện 2 bước một lần rồi tự chạy qua từng bước." value={home.steps} addLabel="Thêm bước" columns={[{ name: "image", label: "Hình biểu tượng", kind: "image" }, { name: "title", label: "Tên bước" }]} />
     </section>
     <section class="box">
       <h2>Lý do chọn chúng tôi</h2>

@@ -30,11 +30,10 @@ let error = "";
 if (Astro.request.method === "POST") {
   const form = await Astro.request.formData();
   const text = (name: string, max: number) => String(form.get(name) ?? "").trim().slice(0, max);
-  const context = Astro.locals.netlify?.context.deploy?.context;
 
   if (form.get("action") === "delete" && existing) {
     await deleteEntry(type, existing.id);
-    await refreshPublicPages(context);
+    await refreshPublicPages(Astro.locals);
     return Astro.redirect(`${base}?da-luu`);
   }
 
@@ -63,7 +62,7 @@ if (Astro.request.method === "POST") {
   else {
     const savedId = await saveEntry(existing?.id ?? null, entry);
     if (savedId) {
-      await refreshPublicPages(context);
+      await refreshPublicPages(Astro.locals);
       return Astro.redirect(`${base}/${savedId}?da-luu`);
     }
     error = `Đường dẫn “${entry.slug}” đã được dùng. Vui lòng đổi đường dẫn khác.`;

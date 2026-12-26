@@ -3,7 +3,7 @@ import { query } from "./db";
 /** Every setting with its empty value. Saved settings are laid over these. */
 export const DEFAULTS = {
   company: {
-    name: "Vệ Sinh Care", legal_name: "", slogan: "", logo: "", phone: "", phone2: "", zalo: "", email: "", address: "",
+    name: "Vệ Sinh Care", legal_name: "", slogan: "", logo: "", phone: "", phone_name: "", phone2: "", phone2_name: "", zalo: "", email: "", address: "",
     hours: "", tax_code: "", facebook: "", youtube: "", map: "",
     seo_title: "", seo_description: "", google_verification: "",
   },
@@ -13,7 +13,7 @@ export const DEFAULTS = {
     services_title: "", services_text: "",
     about_title: "", about_text: "", about_image: "", about_points: [] as { text: string }[],
     stats: [] as { value: string; label: string }[],
-    steps: [] as { title: string; text: string }[],
+    steps_title: "", steps_text: "", steps: [] as { image: string; title: string }[],
     why_title: "", why_text: "", why_image: "", why_points: [] as { icon: string; title: string }[],
     faqs: [] as { question: string; answer: string }[],
     testimonials: [] as { quote: string; name: string; role: string; image: string }[],

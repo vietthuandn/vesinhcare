@@ -61,6 +61,43 @@ if (slides.length > 1) {
   play();
 }
 
+// Work process: moves on one step at a time, back to the first after the last
+const steps = document.querySelector<HTMLElement>(".steps");
+if (steps && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let timer = 0;
+  const next = () => {
+    const atEnd = steps.scrollLeft + steps.clientWidth >= steps.scrollWidth - 4;
+    const [first, second] = steps.children as unknown as HTMLElement[];
+    steps.scrollTo({ left: atEnd || !second ? 0 : steps.scrollLeft + second.offsetLeft - first.offsetLeft, behavior: "smooth" });
+  };
+  const play = () => {
+    clearInterval(timer);
+    timer = window.setInterval(next, 3000);
+  };
+  const pause = () => clearInterval(timer);
+  for (const event of ["mouseenter", "touchstart", "focus"]) steps.addEventListener(event, pause, { passive: true });
+  for (const event of ["mouseleave", "touchend", "touchcancel", "blur"]) steps.addEventListener(event, play, { passive: true });
+  play();
+}
+
+// Facebook page in the footer. Facebook needs the width in pixels, and only visitors who scroll this far load it.
+const facebookPage = document.querySelector<HTMLElement>("[data-facebook-page]");
+if (facebookPage) {
+  const observer = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    const width = Math.min(500, Math.floor(facebookPage.clientWidth));
+    const frame = document.createElement("iframe");
+    frame.src = `https://www.facebook.com/plugins/page.php?${new URLSearchParams({ href: facebookPage.dataset.facebookPage!, tabs: "timeline", width: String(width), height: "420", small_header: "false", hide_cover: "false", adapt_container_width: "true" })}`;
+    frame.width = String(width);
+    frame.height = "420";
+    frame.title = "Trang Facebook";
+    frame.allow = "encrypted-media; web-share";
+    facebookPage.replaceChildren(frame);
+  }, { rootMargin: "400px" });
+  observer.observe(facebookPage);
+}
+
 // Product and project photos
 const main = document.querySelector<HTMLImageElement>(".gallery-main img");
 for (const thumb of document.querySelectorAll<HTMLButtonElement>(".gallery-thumbs button")) {
@@ -73,7 +110,7 @@ for (const thumb of document.querySelectorAll<HTMLButtonElement>(".gallery-thumb
   });
 }
 
-// Visits and people online, shown on the admin dashboard
+// Visits, shown on the admin dashboard. One report per page: repeated ones would keep the database awake, which costs money.
 function visitorId(): string {
   try {
     const saved = localStorage.getItem("visitor");
@@ -85,8 +122,4 @@ function visitorId(): string {
     return crypto.randomUUID();
   }
 }
-const visitor = visitorId();
-const report = (view: boolean) =>
-  navigator.sendBeacon("/api/luot-xem", JSON.stringify({ visitor, view, path: location.pathname }));
-report(true);
-setInterval(() => document.visibilityState === "visible" && report(false), 120_000);
+navigator.sendBeacon("/api/luot-xem", JSON.stringify({ visitor: visitorId(), view: true, path: location.pathname }));

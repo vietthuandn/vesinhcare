@@ -1,6 +1,6 @@
 import { defineMiddleware } from "astro:middleware";
 import { sessionUser } from "./lib/auth";
-import { cacheOnCdn } from "./lib/cache";
+import { cacheOnCdn, isProduction } from "./lib/cache";
 import { query } from "./lib/db";
 import { entryUrl, visibleEntryAnyType } from "./lib/entries";
 
@@ -37,7 +37,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
   if (preview) {
     response.headers.set("Cache-Control", "private, no-store");
-  } else if (response.status === 200 && locals.netlify?.context.deploy?.context === "production") {
+  } else if (response.status === 200 && isProduction(locals)) {
     cacheOnCdn(response.headers, 3600);
   }
   return response;

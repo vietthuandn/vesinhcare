@@ -1,3 +1,8 @@
+import { iconSvg } from "../lib/icons";
+import { ask } from "./dialog";
+
+interface LibraryImage { key: string; url: string; thumb: string; name: string; used: boolean }
+
 /** Resizes a picture in the browser, so uploads are small and pages load fast. */
 async function toWebp(source: ImageBitmap, maxWidth: number, quality: number): Promise<Blob> {
   const scale = Math.min(1, maxWidth / source.width, 2400 / source.height);
@@ -27,6 +32,17 @@ export async function uploadImage(file: File): Promise<string> {
   const result = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(result.message ?? "Chưa tải được ảnh. Vui lòng thử lại.");
   return result.url;
+}
+
+/** Whether the form on this page has the picture, saved or not. */
+const onThisPage = (key: string) =>
+  [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("input, textarea")].some((field) => field.value.includes(key));
+
+async function deleteImage(key: string): Promise<void> {
+  const response = await fetch(`/api/admin/anh?key=${encodeURIComponent(key)}`, { method: "DELETE" });
+  if (response.status === 401) throw new Error("Phiên đăng nhập đã hết. Vui lòng đăng nhập lại ở tab khác rồi thử lại.");
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.message ?? "Chưa xóa được ảnh. Vui lòng thử lại.");
 }
 
 /** Opens a window to upload a picture or reuse an earlier one. Resolves to null when closed. */
@@ -60,20 +76,51 @@ export function pickImage(): Promise<string | null> {
     document.body.append(dialog);
     dialog.showModal();
 
-    fetch("/api/admin/anh").then((response) => response.json()).then((images: { url: string; thumb: string; name: string }[]) => {
-      const library = dialog.querySelector(".library")!;
-      for (const image of images) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.title = image.name;
-        const picture = document.createElement("img");
-        picture.src = image.thumb;
-        picture.alt = image.name;
-        picture.loading = "lazy";
-        button.append(picture);
-        button.addEventListener("click", () => finish(image.url));
-        library.append(button);
+    const libraryItem = (image: LibraryImage) => {
+      const item = document.createElement("div");
+      item.className = "library-item";
+      const choose = document.createElement("button");
+      choose.type = "button";
+      choose.className = "choose";
+      choose.title = image.name;
+      const picture = document.createElement("img");
+      picture.src = image.thumb;
+      picture.alt = image.name;
+      picture.loading = "lazy";
+      choose.append(picture);
+      choose.addEventListener("click", () => finish(image.url));
+      item.append(choose);
+      if (image.used || onThisPage(image.key)) {
+        const badge = document.createElement("span");
+        badge.className = "in-use";
+        badge.textContent = "Đang dùng";
+        item.append(badge);
+        return item;
       }
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.className = "remove";
+      remove.title = "Xóa ảnh";
+      remove.setAttribute("aria-label", `Xóa ảnh ${image.name}`);
+      remove.innerHTML = iconSvg("trash-2");
+      remove.addEventListener("click", async () => {
+        if (!(await ask("Xóa hẳn ảnh này? Ảnh đã xóa không lấy lại được.", "Xóa", [], true))) return;
+        remove.disabled = true;
+        status.textContent = "Đang xóa ảnh…";
+        try {
+          await deleteImage(image.key);
+          item.remove();
+          status.textContent = "Đã xóa ảnh.";
+        } catch (error) {
+          remove.disabled = false;
+          status.textContent = (error as Error).message;
+        }
+      });
+      item.append(remove);
+      return item;
+    };
+    fetch("/api/admin/anh").then((response) => response.json()).then((images: LibraryImage[]) => {
+      dialog.querySelector(".library")!.append(...images.map(libraryItem));
     }).catch(() => { status.textContent = "Chưa tải được danh sách ảnh cũ."; });
   });
 }

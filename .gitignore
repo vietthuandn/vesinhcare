@@ -1,8 +1,10 @@
 node_modules/
 dist/
+hosting-build/
 .astro/
 .netlify/
 .env
 .env.*
 !.env.example
 .DS_Store
+.vercel/
