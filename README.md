@@ -45,4 +45,15 @@ Khi có biến `DATABASE_URL`, web dùng Postgres đó (ví dụ Neon) thay cho 
 
 Trang nào đã có phần “Sao lưu dữ liệu” trong `/admin/cai-dat` cũng chuyển được bằng tệp sao lưu. Tài khoản quản trị không nằm trong tệp.
 
+### Chạy trên hosting Node.js thường (cPanel)
+
+`npm run build:hosting` tạo thư mục `hosting-build/` chứa cả web, chạy được ngay mà không phải cài hay build gì trên hosting. Nén nội dung bên trong thư mục này thành tệp ZIP rồi tải lên.
+
+- Cần Node.js 22.23.4 trở lên và một database PostgreSQL: của chính hosting, hoặc ở ngoài như Neon nếu hosting cho kết nối ra ngoài.
+- Tệp khởi động là `app.cjs` (lệnh chạy: `node app.cjs`).
+- Đặt bốn biến môi trường trong cPanel: `DATABASE_URL`, `ADMIN_PASSWORD`, `MASTER_PASSWORD` và `URL` (địa chỉ web, ví dụ `https://vesinhcarevn.net`).
+- Mỗi lần khởi động, web tự tạo hoặc cập nhật các bảng còn thiếu.
+
+Cách này không có CDN: mọi lượt xem đều do hosting và database xử lý.
+
 Function trên Netlify không cho phép `require()` một ES module. Khi thêm thư viện có dùng cách này, hãy thêm nó và mọi gói nó cần vào `noExternal` trong `astro.config.mjs`, nếu không trang sẽ báo lỗi 500 dù chạy trên máy vẫn bình thường.

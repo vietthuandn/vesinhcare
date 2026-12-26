@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { isProduction } from "../../../lib/cache";
+import { hasOwnDatabase } from "../../../lib/db";
 import { deleteImage, isWebp, recentImages, saveImage } from "../../../lib/media";
 import { json } from "../../../lib/request";
 
@@ -16,6 +17,6 @@ export const POST: APIRoute = async ({ request }) => {
 };
 
 export const DELETE: APIRoute = async ({ url, locals }) => {
-  const deleted = await deleteImage(url.searchParams.get("key") ?? "", isProduction(locals));
+  const deleted = await deleteImage(url.searchParams.get("key") ?? "", hasOwnDatabase() || isProduction(locals));
   return deleted ? json(200, "Đã xóa ảnh.") : json(409, "Ảnh này đang được dùng trên web nên không xóa được.");
 };
