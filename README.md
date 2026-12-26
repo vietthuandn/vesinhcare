@@ -36,10 +36,10 @@ Netlify và Vercel tự build và deploy mỗi khi nhánh `main` thay đổi. C�
 
 ### Đặt web trên Vercel
 
-1. Import kho mã này vào Vercel và đặt biến `ADMIN_PASSWORD`.
+1. Import kho mã này vào Vercel và đặt biến `ADMIN_PASSWORD` và `MASTER_PASSWORD`.
 2. Trong mục Storage của dự án, tạo và kết nối một database Neon (vùng Singapore) và một kho Blob loại Public.
 3. Deploy lại. Bước build tạo bảng và nội dung ban đầu.
-4. Để chép dữ liệu từ Netlify trong lúc build, đặt thêm ba biến tạm trên Vercel rồi deploy lại: `NETLIFY_SOURCE_DATABASE_URL` (connection string của database production trên Netlify), `NETLIFY_SOURCE_SITE_ID` và `NETLIFY_SOURCE_TOKEN` (personal access token, để chép ảnh). `scripts/import-from-netlify.mjs` chỉ đọc từ Netlify và chỉ chạy một lần. Netlify phải đang còn credit, vì hết credit thì database bị khóa. Xong thì xóa ba biến và token đó.
+4. Để chép dữ liệu từ Netlify trong lúc build, đặt thêm ba biến tạm trên Vercel rồi deploy lại: `NETLIFY_SOURCE_DATABASE_URL` (connection string của database production trên Netlify), `NETLIFY_SOURCE_SITE_ID` và `NETLIFY_SOURCE_TOKEN` (personal access token, để chép ảnh). `scripts/import-from-netlify.mjs` chỉ đọc từ Netlify và chỉ chạy một lần. Có thể chạy khi web trên Vercel đã dùng rồi: bài mới và chỗ đã sửa trên Netlify được thêm vào, còn chỗ nào đã sửa trên Vercel thì giữ nguyên. Tài khoản quản trị không được chép. Netlify phải đang còn credit, vì hết credit thì database bị khóa. Xong thì xóa ba biến và token đó.
 
 Trang nào đã có phần “Sao lưu dữ liệu” trong `/admin/cai-dat` cũng chuyển được bằng tệp sao lưu. Tài khoản quản trị không nằm trong tệp.
 
