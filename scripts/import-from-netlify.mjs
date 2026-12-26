@@ -4,7 +4,6 @@
 // Both sites start from the same migrations, so those tell who changed what. A row that Netlify changed and Vercel did
 // not takes Netlify's version. When both changed it, Vercel's version stays and the log names it.
 import { getStore } from "@netlify/blobs";
-import { put } from "@vercel/blob";
 import pg from "pg";
 
 /** The newest migration the live Netlify site has run. */
@@ -71,7 +70,7 @@ export async function importFromNetlify(target, migrations) {
   await addRows(target, "subscribers", live.subscribers);
   await addRows(target, "contacts", live.contacts);
   await addRows(target, "pageviews", live.pageviews);
-  await copyPictures(live.media);
+  await copyPictures(target, live.media);
   await target.query("INSERT INTO applied_migrations (name) VALUES ($1)", [MARKER]);
 }
 
@@ -177,7 +176,7 @@ async function addRows(target, table, rows) {
   if (table !== "entries") console.log(`Added ${result.rowCount} rows to ${table}`);
 }
 
-async function copyPictures(media) {
+async function copyPictures(target, media) {
   if (media.length === 0) return;
   const { NETLIFY_SOURCE_SITE_ID: siteID, NETLIFY_SOURCE_TOKEN: token } = process.env;
   if (!siteID || !token) throw new Error("Set NETLIFY_SOURCE_SITE_ID and NETLIFY_SOURCE_TOKEN to copy the uploaded pictures.");
@@ -190,7 +189,7 @@ async function copyPictures(media) {
         console.warn(`Netlify no longer has ${file}`);
         continue;
       }
-      await put(`media/${file}`, data, { access: "public", contentType: "image/webp", addRandomSuffix: false, allowOverwrite: true });
+      await target.query("INSERT INTO media_files (name, data) VALUES ($1, $2) ON CONFLICT (name) DO NOTHING", [file, Buffer.from(data)]);
       copied++;
     }
   }

@@ -6,19 +6,20 @@ type Query = <T = Record<string, unknown>>(text: string, params?: unknown[]) => 
 
 let current: { url: string; pool: pg.Pool } | undefined;
 
-/** On Vercel the connected database is in DATABASE_URL. */
-function vercelPool(connectionString: string): pg.Pool {
+/** True when the site has its own Postgres, such as Neon, that works with any host. Otherwise it uses Netlify's. */
+export const hasOwnDatabase = () => Boolean(process.env.DATABASE_URL);
+
+function ownPool(connectionString: string): pg.Pool {
   const pool = new pg.Pool({ connectionString, max: 5 });
-  attachDatabasePool(pool);
+  if (process.env.VERCEL) attachDatabasePool(pool);
   return pool;
 }
 
 /** getDatabase() opens a new pool on every call, so one is kept until the host hands out another connection string. */
 function getPool(): pg.Pool {
-  const url = process.env.VERCEL ? process.env.DATABASE_URL : getConnectionString();
-  if (!url) throw new Error("No database is connected: DATABASE_URL is missing.");
+  const url = process.env.DATABASE_URL || getConnectionString();
   if (current?.url !== url) {
-    const pool = process.env.VERCEL ? vercelPool(url) : (getDatabase().pool as pg.Pool);
+    const pool = hasOwnDatabase() ? ownPool(url) : (getDatabase().pool as pg.Pool);
     // The database closes idle connections. Without a listener that would crash the function.
     pool.on("error", (error) => console.warn("Idle database connection closed:", error.message));
     current = { url, pool };

@@ -110,7 +110,7 @@ for (const thumb of document.querySelectorAll<HTMLButtonElement>(".gallery-thumb
   });
 }
 
-// Visits and people online, shown on the admin dashboard
+// Visits, shown on the admin dashboard. One report per page: repeated ones would keep the database awake, which costs money.
 function visitorId(): string {
   try {
     const saved = localStorage.getItem("visitor");
@@ -122,8 +122,4 @@ function visitorId(): string {
     return crypto.randomUUID();
   }
 }
-const visitor = visitorId();
-const report = (view: boolean) =>
-  navigator.sendBeacon("/api/luot-xem", JSON.stringify({ visitor, view, path: location.pathname }));
-report(true);
-setInterval(() => document.visibilityState === "visible" && report(false), 120_000);
+navigator.sendBeacon("/api/luot-xem", JSON.stringify({ visitor: visitorId(), view: true, path: location.pathname }));

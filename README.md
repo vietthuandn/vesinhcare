@@ -1,6 +1,6 @@
 # Vệ Sinh Care
 
-Website của công ty Vệ Sinh Care, dùng [Astro](https://astro.build), đang chuyển từ Netlify sang Vercel. Cùng một mã nguồn chạy được ở cả hai nơi: khi build trên Vercel (có biến `VERCEL`) thì dùng Postgres trong `DATABASE_URL` và Vercel Blob, còn lại dùng Netlify Database và Netlify Blobs.
+Website của công ty Vệ Sinh Care, dùng [Astro](https://astro.build), chạy được trên Netlify và Vercel. Dữ liệu nằm trong Netlify Database và Netlify Blobs, hoặc trong một database riêng (xem phần Deploy).
 
 ## Chạy trên máy
 
@@ -20,7 +20,7 @@ Kiểm tra lỗi kiểu dữ liệu: `npm run check`.
 - `src/pages/`: các trang web, `src/pages/admin/` là trang quản trị, `src/pages/api/` là nơi nhận form và ảnh
 - `src/lib/`: đọc và lưu dữ liệu, đăng nhập, bộ nhớ đệm
 - `src/pages/api/health.ts`: `/api/health` kiểm tra kết nối database
-- `netlify/database/migrations/`: thay đổi cấu trúc database, Netlify tự áp dụng khi deploy, trên Vercel do `scripts/migrate.mjs` áp dụng khi build bản chính thức. Không sửa tệp đã deploy, hãy thêm tệp mới
+- `netlify/database/migrations/`: thay đổi cấu trúc database, Netlify tự áp dụng khi deploy, với database riêng thì `scripts/migrate.mjs` áp dụng khi build bản chính thức. Không sửa tệp đã deploy, hãy thêm tệp mới
 
 Nội dung trang web được sửa ở `/admin`, không sửa trong mã nguồn.
 
@@ -34,12 +34,14 @@ Tài khoản quản lý chính `madmin` được tạo theo cách tương tự t
 
 Netlify và Vercel tự build và deploy mỗi khi nhánh `main` thay đổi. Cấu hình nằm trong `netlify.toml` và `vercel.json`.
 
-### Đặt web trên Vercel
+### Dùng database riêng
 
-1. Import kho mã này vào Vercel và đặt biến `ADMIN_PASSWORD` và `MASTER_PASSWORD`.
-2. Trong mục Storage của dự án, tạo và kết nối một database Neon (vùng Singapore) và một kho Blob loại Public.
-3. Deploy lại. Bước build tạo bảng và nội dung ban đầu.
-4. Để chép dữ liệu từ Netlify trong lúc build, đặt thêm ba biến tạm trên Vercel rồi deploy lại: `NETLIFY_SOURCE_DATABASE_URL` (connection string của database production trên Netlify), `NETLIFY_SOURCE_SITE_ID` và `NETLIFY_SOURCE_TOKEN` (personal access token, để chép ảnh). `scripts/import-from-netlify.mjs` chỉ đọc từ Netlify và chỉ chạy một lần. Có thể chạy khi web trên Vercel đã dùng rồi: bài mới và chỗ đã sửa trên Netlify được thêm vào, còn chỗ nào đã sửa trên Vercel thì giữ nguyên. Tài khoản quản trị không được chép. Netlify phải đang còn credit, vì hết credit thì database bị khóa. Xong thì xóa ba biến và token đó.
+Khi có biến `DATABASE_URL`, web dùng Postgres đó (ví dụ Neon) thay cho Netlify Database, và lưu cả ảnh tải lên trong đó. Nhờ vậy có thể đổi giữa Vercel và Netlify mà không phải chép dữ liệu. Chỉ đặt biến này cho môi trường Production, để các bản xem thử không sửa dữ liệu thật.
+
+1. Tạo một database Neon (vùng Singapore).
+2. Trên Vercel hoặc Netlify, đặt ba biến cho Production: `DATABASE_URL`, `ADMIN_PASSWORD` và `MASTER_PASSWORD`.
+3. Deploy. Bước build tạo bảng và nội dung ban đầu.
+4. Để chép dữ liệu từ Netlify Database trong lúc build, đặt thêm ba biến tạm rồi deploy lại: `NETLIFY_SOURCE_DATABASE_URL` (connection string của database production trên Netlify), `NETLIFY_SOURCE_SITE_ID` và `NETLIFY_SOURCE_TOKEN` (personal access token, để chép ảnh). `scripts/import-from-netlify.mjs` chỉ đọc từ Netlify và chỉ chạy một lần. Có thể chạy khi web mới đã dùng rồi: bài mới và chỗ đã sửa trên Netlify được thêm vào, còn chỗ nào đã sửa trên web mới thì giữ nguyên. Tài khoản quản trị không được chép. Netlify phải đang còn credit, vì hết credit thì database bị khóa. Xong thì xóa ba biến và token đó.
 
 Trang nào đã có phần “Sao lưu dữ liệu” trong `/admin/cai-dat` cũng chuyển được bằng tệp sao lưu. Tài khoản quản trị không nằm trong tệp.
 

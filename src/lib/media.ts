@@ -1,20 +1,23 @@
 import { randomUUID } from "node:crypto";
 import { getStore } from "@netlify/blobs";
-import { del, get, put } from "@vercel/blob";
-import { query } from "./db";
+import { hasOwnDatabase, query } from "./db";
 
+// Pictures are stored next to the content: in the site's own database, or in Netlify Blobs with Netlify's database.
 const store = () => getStore({ name: "media", consistency: "strong" });
 
 async function saveFile(file: string, data: ArrayBuffer): Promise<void> {
-  if (process.env.VERCEL) {
-    await put(`media/${file}`, data, { access: "public", contentType: "image/webp", addRandomSuffix: false, allowOverwrite: true });
+  if (hasOwnDatabase()) {
+    await query("INSERT INTO media_files (name, data) VALUES ($1, $2) ON CONFLICT (name) DO UPDATE SET data = EXCLUDED.data", [
+      file,
+      Buffer.from(data),
+    ]);
   } else {
     await store().set(file, data);
   }
 }
 
 async function removeFile(file: string): Promise<void> {
-  if (process.env.VERCEL) await del(`media/${file}`);
+  if (hasOwnDatabase()) await query("DELETE FROM media_files WHERE name = $1", [file]);
   else await store().delete(file);
 }
 
@@ -32,9 +35,9 @@ export async function saveImage(name: string, full: ArrayBuffer, small: ArrayBuf
 }
 
 export async function readImage(file: string): Promise<BodyInit | null> {
-  if (!process.env.VERCEL) return store().get(file, { type: "arrayBuffer" });
-  const found = await get(`media/${file}`, { access: "public" });
-  return found?.stream ?? null;
+  if (!hasOwnDatabase()) return store().get(file, { type: "arrayBuffer" });
+  const [found] = await query<{ data: Buffer<ArrayBuffer> }>("SELECT data FROM media_files WHERE name = $1", [file]);
+  return found?.data ?? null;
 }
 
 /** True when any entry (drafts too) or setting mentions the picture. Whole rows are searched, so new fields count by themselves. */

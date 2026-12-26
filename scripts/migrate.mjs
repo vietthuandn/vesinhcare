@@ -1,5 +1,5 @@
-// Applies the files in netlify/database/migrations that the database does not have yet. Runs in the Vercel build;
-// Netlify applies the same files by itself.
+// Applies the files in netlify/database/migrations that the database does not have yet. For a site with its
+// own database (DATABASE_URL); Netlify applies the same files to its own database by itself.
 import { readdir, readFile } from "node:fs/promises";
 import pg from "pg";
 import { importFromNetlify } from "./import-from-netlify.mjs";
@@ -7,10 +7,12 @@ import { importFromNetlify } from "./import-from-netlify.mjs";
 const folder = new URL("../netlify/database/migrations/", import.meta.url);
 const connectionString = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
 
-if (process.env.VERCEL && process.env.VERCEL_ENV !== "production") {
+const hostContext = process.env.VERCEL_ENV ?? process.env.CONTEXT;
+
+if (hostContext && hostContext !== "production") {
   console.log("Not a production build: database left unchanged.");
 } else if (!connectionString) {
-  console.warn("No DATABASE_URL: connect a database to the project, then deploy again.");
+  if (process.env.VERCEL) console.warn("No DATABASE_URL: set it in the project, then deploy again.");
 } else {
   const client = new pg.Client({ connectionString });
   await client.connect();
